@@ -1,0 +1,692 @@
+/* HIDAB Properties · Landing page interactions
+   One easing family (expo.out / var(--ease)). Everything degrades to a static, fully visible page
+   when GSAP fails to load or the visitor prefers reduced motion. */
+(() => {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const hasGsap = !!(window.gsap && window.ScrollTrigger);
+  const motion = hasGsap && !reduce;
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+
+  let seenIntro = false;
+  try { seenIntro = sessionStorage.getItem('hidab-intro') === '1'; } catch (e) {}
+  if (!motion) root.classList.add('no-motion', 'no-loader');
+  /* scroll-driven moments read best from the top: start there on reload unless a #section was asked for */
+  if (motion && 'scrollRestoration' in history && !location.hash) { history.scrollRestoration = 'manual'; scrollTo(0, 0); }
+
+  /* ---------- smooth scroll ---------- */
+  let lenis = null;
+  if (motion && window.Lenis) {
+    lenis = new window.Lenis({ lerp: 0.09, wheelMultiplier: 1 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  /* ---------- header ---------- */
+  const hdr = $('#hdr');
+  const menuBtn = $('.hdr-menu');
+  const menu = $('#menu');
+  const hero = $('.hero');
+  /* the header stays put; one bar slides to the tab of the section in view.
+     Each tab owns the page from its section down to the next tab's section. */
+  const navLinks = $$('.hdr-nav a');
+  const ind = $('.hdr-ind');
+  const navSecs = navLinks.map(a => $(a.getAttribute('href')));
+  let activeIdx = -2;
+  const moveInd = k => {
+    if (!ind) return;
+    if (k < 0) { ind.classList.remove('on'); return; }
+    const l = navLinks[k], pad = 14;
+    ind.style.width = (l.offsetWidth - pad * 2) + 'px';
+    ind.style.transform = `translateX(${l.offsetLeft + pad}px)`;
+    ind.classList.add('on');
+  };
+  const onScroll = () => {
+    const mid = innerHeight * 0.3;
+    let k = -1;
+    navSecs.forEach((s, n) => { if (s && s.getBoundingClientRect().top <= mid) k = n; });
+    const contact = $('#contact');
+    if (contact && contact.getBoundingClientRect().top <= mid) k = -1;   // the enquiry form belongs to the CTA, not a tab
+    if (k === activeIdx) return;
+    activeIdx = k;
+    navLinks.forEach((l, n) => l.classList.toggle('is-active', n === k));
+    moveInd(k);
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { activeIdx = -2; onScroll(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { activeIdx = -2; onScroll(); });
+  onScroll();
+
+  const setMenu = open => {
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.querySelector('span').textContent = open ? 'Close' : 'Menu';
+    hdr.classList.toggle('menu-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (lenis) open ? lenis.stop() : lenis.start();
+    if (open) {
+      if (motion) gsap.fromTo($$('.menu nav a'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.06, duration: 0.9, ease: 'expo.out' });
+    }
+  };
+  menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+
+  /* ---------- anchor links ---------- */
+  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id.length < 2) return;
+    const target = $(id);
+    if (!target) return;
+    e.preventDefault();
+    if (!menu.hidden) setMenu(false);
+    if (a.dataset.enquiry) { const f = $('#enquiry'); if (f) f.dispatchEvent(new CustomEvent('enquiry:set', { detail: { type: a.dataset.enquiry, space: a.dataset.space } })); }
+    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
+    else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  }));
+
+  /* ---------- pillars: image follows the cursor ---------- */
+  const float = $('.pillar-float');
+  if (float && finePointer && !reduce) {
+    const img = float.querySelector('img');
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const loop = () => {
+      x += (tx - x) * 0.14; y += (ty - y) * 0.14;
+      float.style.transform = `translate(${x}px, ${y}px) translate(-50%,-50%) rotate(${(tx - x) * 0.02}deg)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(loop) : 0;
+    };
+    $$('.pillar').forEach(p => {
+      p.addEventListener('mouseenter', e => {
+        img.src = p.dataset.img;
+        if (!float.classList.contains('on')) { x = tx = e.clientX; y = ty = e.clientY; }
+        float.classList.add('on');
+      });
+      p.addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); });
+      p.addEventListener('mouseleave', () => float.classList.remove('on'));
+    });
+  }
+
+  /* ---------- enquiry form ---------- */
+  const form = $('#enquiry');
+  if (form) {
+    const status = $('.form-status', form);
+    const setErr = (el, msg) => {
+      const wrap = el.closest('.field');
+      wrap.classList.toggle('err', !!msg);
+      let m = wrap.querySelector('.msg');
+      if (msg && !m && wrap.classList.contains('field')) { m = document.createElement('span'); m.className = 'msg'; wrap.append(m); }
+      if (m) m.textContent = msg || '';
+      el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    };
+    /* rules: a few fields have their own check; anything else marked required just needs a value */
+    const special = {
+      'f-name': v => v.trim().length > 1 || 'Please enter your name.',
+      'f-phone': v => v.replace(/\D/g, '').length >= 7 || 'Please enter a phone number we can reach you on.',
+      'f-email': v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Please enter a valid email address.'
+    };
+    const ruleFor = el => {
+      if (special[el.id]) return special[el.id];
+      if (el.matches('fieldset.chips')) return 'req' in el.dataset ? (() => !!el.querySelector('input:checked') || el.dataset.msg || 'Please choose one.') : null;
+      return el.required ? (v => !!v.trim() || el.dataset.msg || 'Please fill in this field.') : null;
+    };
+    const check = el => { const r = ruleFor(el); if (!r || el.disabled) return true; const res = r(el.value || '', el); setErr(el, res === true ? '' : res); return res === true; };
+    const live = () => $$('input, select, textarea, fieldset.chips', form).filter(el => el.type !== 'radio' && !el.disabled && ruleFor(el));
+    ['focusout', 'change'].forEach(ev => form.addEventListener(ev, e => { const el = (e.target.closest && e.target.closest('fieldset.chips')) || e.target; if (el.closest && el.closest('.err')) check(el); }));
+
+    /* dropdowns: each select[data-dd] gets a button and a small menu; the select keeps the value */
+    let ddN = 0;
+    $$('select[data-dd]', form).forEach(sel => {
+      const box = document.createElement('div'); box.className = 'dd';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dd-btn'; btn.id = sel.id + '-btn';
+      btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+      btn.innerHTML = '<span class="dd-val"></span><svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg>';
+      const menu = document.createElement('ul'); menu.className = 'dd-menu'; menu.setAttribute('role', 'listbox'); menu.id = 'dd-' + (++ddN);
+      btn.setAttribute('aria-controls', menu.id);
+      const opts = [...sel.options].filter(o => !o.disabled);
+      opts.forEach(o => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.dataset.v = o.value; li.textContent = o.textContent; menu.append(li); });
+      const lab = form.querySelector('label[for="' + sel.id + '"]'); if (lab) { lab.htmlFor = btn.id; lab.id = lab.id || sel.id + '-lab'; menu.setAttribute('aria-labelledby', lab.id); }
+      sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+      sel.parentNode.insertBefore(box, sel); box.append(sel, btn, menu);
+      sel._dd = btn;
+      const items = [...menu.children];
+      let act = -1;
+      const paint = () => {
+        const o = sel.selectedOptions[0];
+        box.classList.toggle('empty', !sel.value);
+        btn.querySelector('.dd-val').textContent = o ? o.textContent : '';
+        items.forEach(li => li.setAttribute('aria-selected', li.dataset.v === sel.value ? 'true' : 'false'));
+      };
+      const hi = k => { act = (k + items.length) % items.length; items.forEach((li, n) => li.classList.toggle('act', n === act)); };
+      const open = () => { $$('.dd.open', form).forEach(d => d !== box && d._close()); box.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); hi(Math.max(0, items.findIndex(li => li.dataset.v === sel.value))); };
+      const close = () => { box.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+      box._close = close;
+      const pick = k => { sel.value = items[k].dataset.v; paint(); close(); btn.focus(); sel.dispatchEvent(new Event('change', { bubbles: true })); };
+      btn.addEventListener('click', () => box.classList.contains('open') ? close() : open());
+      btn.addEventListener('keydown', e => {
+        const isOpen = box.classList.contains('open');
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!isOpen) open(); else hi(act + (e.key === 'ArrowDown' ? 1 : -1)); }
+        else if ((e.key === 'Enter' || e.key === ' ') && isOpen) { e.preventDefault(); pick(act); }
+        else if (e.key === 'Escape' && isOpen) { e.preventDefault(); close(); }
+        else if (e.key === 'Tab') close();
+      });
+      items.forEach((li, k) => { li.addEventListener('mousemove', () => hi(k)); li.addEventListener('click', () => pick(k)); });
+      sel.addEventListener('change', paint);
+      sel._paint = paint;
+      paint();
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('.dd')) $$('.dd.open', form).forEach(d => d._close()); });
+
+    /* phone country code: a searchable menu over the native select (which keeps the value for the payload) */
+    const ccSel = $('#f-cc', form);
+    if (ccSel) {
+      const flag = iso => iso.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
+      const list = [...ccSel.options].map(o => ({ iso: o.value, dial: o.dataset.dial, name: o.textContent.replace(/\s*\(.*\)$/, '') }));
+      const cc = document.createElement('div'); cc.className = 'cc';
+      cc.innerHTML = '<button type="button" class="cc-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><span class="cc-flag" aria-hidden="true"></span><span class="cc-code"></span><svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>'
+        + '<div class="cc-menu"><label class="cc-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input type="text" placeholder="Search country or code" aria-label="Search country or code" autocomplete="off"></label><ul class="cc-list" role="listbox" aria-label="Country codes" data-lenis-prevent></ul></div>';
+      ccSel.parentNode.insertBefore(cc, ccSel); cc.prepend(ccSel);
+      ccSel.tabIndex = -1;
+      const btn = $('.cc-btn', cc), ul = $('.cc-list', cc), q = $('.cc-search input', cc);
+      let shown = [], act = 0;
+      const paint = () => { const c = list.find(x => x.iso === ccSel.value) || list[0]; $('.cc-flag', cc).textContent = flag(c.iso); $('.cc-code', cc).textContent = c.dial; };
+      const render = () => {
+        const s = q.value.trim().toLowerCase().replace(/^\+/, '');
+        shown = list.filter(c => !s || c.name.toLowerCase().includes(s) || c.dial.replace('+', '').startsWith(s) || c.iso.toLowerCase() === s);
+        ul.innerHTML = shown.length ? shown.map((c, k) => '<li role="option" data-k="' + k + '" aria-selected="' + (c.iso === ccSel.value) + '"><span aria-hidden="true">' + flag(c.iso) + '</span><span>' + c.name + '</span><span class="cc-dial">' + c.dial + '</span></li>').join('') : '<li class="cc-empty" role="presentation">No match</li>';
+        hi(Math.max(0, shown.findIndex(c => c.iso === ccSel.value)), true);
+      };
+      const hi = (k, keep) => {
+        if (!shown.length) return;
+        act = (k + shown.length) % shown.length;
+        [...ul.children].forEach((li, n) => li.classList.toggle('act', n === act));
+        const li = ul.children[act]; if (li && !keep) li.scrollIntoView({ block: 'nearest' });
+        if (li && keep) ul.scrollTop = li.offsetTop - ul.clientHeight / 2 + li.offsetHeight / 2;
+      };
+      const open = () => { $$('.dd.open', form).forEach(d => d._close()); cc.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); q.value = ''; render(); setTimeout(() => q.focus({ preventScroll: true }), 30); };
+      const close = (focusBtn) => { cc.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus(); };
+      const pick = k => { if (!shown[k]) return; ccSel.value = shown[k].iso; paint(); close(false); $('#f-phone').focus(); };
+      btn.addEventListener('click', () => cc.classList.contains('open') ? close(true) : open());
+      btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+      q.addEventListener('input', render);
+      q.addEventListener('keydown', e => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); hi(act + (e.key === 'ArrowDown' ? 1 : -1)); }
+        else if (e.key === 'Enter') { e.preventDefault(); pick(act); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+        else if (e.key === 'Tab') close(false);
+      });
+      ul.addEventListener('mousemove', e => { const li = e.target.closest('li[data-k]'); if (li) hi(+li.dataset.k, true); });
+      ul.addEventListener('click', e => { const li = e.target.closest('li[data-k]'); if (li) pick(+li.dataset.k); });
+      document.addEventListener('click', e => { if (!e.target.closest('.cc')) close(false); });
+      paint();
+    }
+
+    /* enquiry type switch: show only that type's fields, and keep the hidden ones out of validation and the payload */
+    const types = $$('input[name="enquiry_type"]', form);
+    const groups = $$('.enq-group', form);
+    const msgField = $('#f-msg'), msgOpt = $('#f-msg-opt');
+    const setType = (t, animate) => {
+      types.forEach(r => { r.checked = r.value === t; });
+      groups.forEach(g => {
+        const on = g.dataset.type === t;
+        g.hidden = !on;
+        $$('input, select, textarea, fieldset', g).forEach(el => { el.disabled = !on; if (!on && el.type !== 'radio') setErr(el, ''); });
+        if (on && animate && motion) gsap.fromTo(g, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', clearProps: 'transform' });
+      });
+      msgField.required = t === 'general';                 // a general enquiry is only its message
+      msgOpt.hidden = t === 'general';
+      if (t !== 'general') setErr(msgField, '');
+    };
+    types.forEach(r => r.addEventListener('change', () => setType(r.value, true)));
+    form.addEventListener('enquiry:set', e => {
+      const d = e.detail || {};
+      if (!d.type) return;
+      setType(d.type, true);
+      if (d.space) { const s = $('#f-space'); if (s) { s.value = d.space; s._paint && s._paint(); } const p = $('#f-project'); if (p && !p.value) { p.value = 'forms'; p._paint && p._paint(); } }
+    });
+    setType((types.find(r => r.checked) || types[0]).value, false);
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const bad = live().filter(el => !check(el));
+      if (bad.length) { (bad[0]._dd || bad[0]).focus(); status.textContent = 'Please check the highlighted fields.'; return; }
+      status.textContent = '';
+      /* Hook for development: POST new FormData(form) to the CRM / email endpoint here. */
+      const name = $('#f-name').value.trim().split(' ')[0];
+      form.classList.add('sent');
+      form.innerHTML = `<div class="sent-msg" tabindex="-1"><h3>Thank you${name ? ', ' + name.replace(/[&<>"']/g, '') : ''}.</h3><p>Your enquiry has reached our team. We will be in touch shortly using the details you shared.</p></div>`;
+      const msg = $('.sent-msg', form);
+      msg.focus();
+      if (motion) gsap.fromTo(msg, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'expo.out' });
+    });
+  }
+
+  /* hero eyebrow: the second phrase rolls up through what HIDAB is; the slot eases to each word's width so the line stays centred */
+  const heRoll = $('.he-roll');
+  if (heRoll && !reduce) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    const track = $('.he-track', heRoll);
+    const items = [...track.children];
+    const last = items.length - 1;
+    let i = 0;
+    const show = (k) => {
+      track.style.transform = `translateY(${-k * items[0].offsetHeight}px)`;
+      heRoll.style.width = items[k].scrollWidth + 'px';
+      items.forEach((el, n) => el.style.opacity = n === k ? 1 : 0);
+    };
+    heRoll.classList.add('snap'); track.classList.add('snap'); show(0);
+    void heRoll.offsetWidth; heRoll.classList.remove('snap'); track.classList.remove('snap');
+    setInterval(() => {
+      if (document.hidden) return;
+      i += 1; show(i);
+      if (i === last) setTimeout(() => {           /* the last item repeats the first: jump back without motion */
+        heRoll.classList.add('snap'); track.classList.add('snap'); i = 0; show(0);
+        void heRoll.offsetWidth; heRoll.classList.remove('snap'); track.classList.remove('snap');
+      }, 950);
+    }, 2800);
+  });
+
+  /* hero footage: only loads when a source is set, and replaces the stills once it is actually playing */
+  const vid = $('.hero-video');
+  if (vid && vid.dataset.src && motion) {
+    vid.addEventListener('playing', () => hero.classList.add('has-video'), { once: true });
+    vid.src = vid.dataset.src;
+    vid.play().catch(() => {});
+  }
+
+  /* ---------- approach: light the decision whose picture is passing ---------- */
+  const qItems = $$('.q-list li');
+  const qFigs = $$('.q-media [data-q]');
+  if (qItems.length && qFigs.length && 'IntersectionObserver' in window) {
+    const wide = matchMedia('(min-width: 901px)');
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      if (wide.matches || !en.target.matches('figure')) return;   // desktop: the frame's scroll steps set it (see the H reveal); mobile: the pictures do
+      const n = +en.target.dataset.q;
+      qItems.forEach((li, k) => li.classList.toggle('on', k === n));
+      qFigs.forEach(f => f.matches('figure') && f.classList.toggle('is-on', +f.dataset.q === n));
+    }), { rootMargin: '-45% 0px -45% 0px' });
+    qFigs.forEach(f => io.observe(f));
+  }
+
+  /* ---------- hairlines draw across when reached ---------- */
+  const lines = $$('.sec-eyebrow, .strengths li, .pillar, .value-list li, .people-list li');
+  if (!motion || !('IntersectionObserver' in window)) lines.forEach(l => l.classList.add('is-in'));
+  else {
+    lines.forEach(l => { const sib = [...l.parentElement.children].indexOf(l); l.style.setProperty('--ln-d', (Math.min(sib, 5) * 0.08) + 's'); });
+    const lio = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('is-in'); lio.unobserve(en.target); }
+    }), { rootMargin: '0px 0px -12% 0px' });
+    lines.forEach(l => lio.observe(l));
+  }
+
+  /* ---------- static fallback ends here ---------- */
+  if (!motion) {
+    $('.loader') && ($('.loader').style.display = 'none');
+    return;
+  }
+
+  const hasSplit = !!window.SplitText;
+  gsap.registerPlugin(ScrollTrigger, ...(hasSplit ? [SplitText] : []));
+  const E = 'expo.out';
+
+  /* split helpers: lines rise out of their own masks; falls back to the whole block */
+  const splitLines = el => {
+    el.style.visibility = 'visible';
+    if (!hasSplit) return [el];
+    const sp = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
+    return sp.lines;
+  };
+
+  /* intro: built at once, so its first frame matches the CSS start state (no jump on entry) */
+  const bars = $$('.loader rect');
+  const tl = gsap.timeline({ defaults: { ease: E } });
+  if (!seenIntro) {
+    try { sessionStorage.setItem('hidab-intro', '1'); } catch (e) {}
+    if (lenis) lenis.stop();
+    gsap.set(bars, { scaleY: 0 });
+    tl.to(bars, { scaleY: 1, duration: 1, ease: 'expo.inOut', stagger: { each: 0.028, from: 'start' } })
+      .to('.loader-mark', { y: -24, opacity: 0, duration: 0.5, ease: 'power2.in' }, '+=0.2')
+      .to('.loader', { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: 'expo.inOut' }, '-=0.15')
+      .set('.loader', { display: 'none' })
+      .add(() => lenis && lenis.start());
+  } else {
+    gsap.set('.loader', { display: 'none' });
+  }
+  const reveal = seenIntro ? 0 : tl.duration() - 0.9;
+  tl.fromTo('.hero-bg', { scale: 1.1 }, { scale: 1, duration: 2.6 }, reveal)
+    .fromTo('.hero [data-fade]', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.12 }, reveal + 0.75);
+
+  const start = () => {
+    /* the title rises word by word once the webfont is in (words keep the font's kerning) */
+    const title = $('.hero-title-text');
+    let words = [title];
+    if (hasSplit) words = SplitText.create(title, { type: 'words', mask: 'words' }).words;
+    gsap.set(words, { yPercent: 110 });
+    title.style.visibility = 'visible';
+    tl.to(words, { yPercent: 0, duration: 1.3, stagger: 0.1, ease: E }, Math.max(tl.time(), reveal + 0.2));
+
+    /* section headings: line by line, once, with the paragraph that follows */
+    $$('[data-split]').forEach(h => {
+      const ls = splitLines(h);
+      gsap.set(ls, { yPercent: 105 });
+      ScrollTrigger.create({ trigger: h, start: 'top 86%', once: true,
+        onEnter: () => gsap.to(ls, { yPercent: 0, duration: 1.3, stagger: 0.09, ease: E }) });
+    });
+  };
+  /* wait for the webfont so lines split where they really break */
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+
+  /* hero: the content drifts up and fades while the picture moves slower, as the page leaves it */
+  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
+    .to('.hero-center', { yPercent: -18, opacity: 0, ease: 'none' }, 0);
+  /* the picture itself stays put: the hero is pinned under the statement, so moving it would open a gap under the header */
+
+  /* expanding image: starts as the photograph itself, a centred portrait, then opens out to the full screen;
+     once open, the headline rises out of its lines and the sentence beside the copper rule writes itself in */
+  const portraitH = () => Math.min(innerHeight * (innerWidth < 700 ? 0.6 : 0.72), innerWidth * 0.9 / 0.746);
+  const mediaTl = gsap.timeline({
+    scrollTrigger: { trigger: '.media', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true }
+  })
+    .fromTo('.media-frame', { width: () => portraitH() * 0.746, height: () => portraitH() },
+      { width: () => innerWidth, height: () => innerHeight, ease: 'power2.inOut', duration: 1 }, 0)
+    .fromTo('.media-frame img', { scale: 1 }, { scale: 1.06, ease: 'none', duration: 1.7 }, 0)
+    .fromTo('.media-cap', { opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.15 }, 0.85)
+    .to({}, { duration: 0.1 }, 1.6);
+  const mTitle = $('.media-title'), mNote = $('.media-note-text');
+  if (mTitle && mNote) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    const t = SplitText.create(mTitle, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
+    const n = SplitText.create(mNote, { type: 'words,chars', charsClass: 'tw-c' });
+    mediaTl.fromTo(t.lines, { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', stagger: 0.08, duration: 0.35 }, 0.9)
+      .fromTo(n.chars, { opacity: 0.12 }, { opacity: 1, ease: 'none', stagger: { amount: 0.5 }, duration: 0.01 }, 1.1);
+    ScrollTrigger.refresh();
+  });
+
+  /* statement on copper: lines rise out of their masks, then each word warms from faint to full as you read down;
+     the small picture beside it opens from the bottom and settles while the sentence plays */
+  const stText = $('[data-words]');
+  if (stText) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    const st = SplitText.create(stText, { type: 'lines,words', mask: 'lines', linesClass: 'split-line' });
+    gsap.set(st.words, { opacity: 0.24 });
+    gsap.from(st.lines, { yPercent: 110, rotate: 2, transformOrigin: '0 100%', duration: 1.2, stagger: 0.09, ease: 'expo.out',
+      scrollTrigger: { trigger: stText, start: 'top 82%', once: true } });
+    gsap.to(st.words, { opacity: 1, ease: 'none', stagger: 0.06,
+      scrollTrigger: { trigger: stText, start: 'top 92%', end: 'bottom 72%', scrub: 0.6 } });
+    ScrollTrigger.refresh();
+  });
+  gsap.fromTo('.statement-bg', { yPercent: -6 }, { yPercent: 6, ease: 'none',
+    scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'bottom top', scrub: true } });
+  const stPic = $('.statement-pic');
+  if (stPic) {
+    const frame = $('.statement-frame', stPic), img = $('img', stPic), cap = $('figcaption', stPic);
+    gsap.timeline({ scrollTrigger: { trigger: stPic, start: 'top 85%', once: true } })
+      .fromTo(frame, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut' })
+      .fromTo(img, { scale: 1.35 }, { scale: 1.08, duration: 1.8, ease: 'expo.out' }, 0.2)
+      .from(cap, { opacity: 0, y: 12, duration: 0.8, ease: 'power2.out' }, 0.9);
+    gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none',
+      scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo(stPic, { y: 60 }, { y: -40, ease: 'none',
+      scrollTrigger: { trigger: '.statement', start: 'top bottom', end: 'bottom top', scrub: true } });
+  }
+
+  /* paragraphs that sit under a split heading */
+  ScrollTrigger.batch($$('[data-fade]').filter(el => !el.closest('.hero')), {
+    start: 'top 88%', once: true,
+    onEnter: b => gsap.fromTo(b, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2, delay: 0.25, stagger: 0.09, ease: E, overwrite: true })
+  });
+
+  /* pictures open through the emblem's vertical bars */
+  $$('[data-bars]').forEach(fig => {
+    const wrap = document.createElement('span');
+    wrap.className = 'bars'; wrap.setAttribute('aria-hidden', 'true');
+    wrap.innerHTML = '<i></i>'.repeat(9);
+    fig.append(wrap);
+    const img = fig.querySelector('img');
+    gsap.set(img, { scale: 1.18 });
+    ScrollTrigger.create({ trigger: fig, start: 'top 82%', once: true, onEnter: () => {
+      gsap.to(wrap.children, { scaleY: 0, duration: 1.1, ease: 'expo.inOut', stagger: { each: 0.05, from: 'center' } });
+      gsap.to(img, { scale: 1, duration: 1.8, ease: E, clearProps: 'transform' });
+    } });
+  });
+
+  /* approach pictures open through the emblem's H: the mark appears small, grows to the frame,
+     then its bars widen until they close into the full picture. It replays on every entry, up or down. */
+  const H_X = [0, 25.152, 50.309, 75.465, 100.621, 125.773, 150.926, 176.086, 201.238, 226.395, 251.551, 276.707, 301.859, 327.016];
+  const H_W = 336.99, H_H = 328.82, H_Y0 = 1.686, H_BW = 9.97;
+  const NS = 'http://www.w3.org/2000/svg';
+  const hTls = [];
+  $$('[data-hmask]').forEach((fig, fi) => {
+    const img = fig.querySelector('img');
+    const id = 'hmask-' + fi;
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+    svg.style.position = 'absolute';
+    const cp = document.createElementNS(NS, 'clipPath');
+    cp.id = id; cp.setAttribute('clipPathUnits', 'objectBoundingBox');
+    const rects = [];
+    H_X.forEach((x, i) => {
+      const inner = i >= 5 && i <= 8;                // the four middle columns are shorter: the H's open centre
+      [[0, inner], [1, inner]].forEach(([half]) => {
+        const r = document.createElementNS(NS, 'rect');
+        const y = half ? (179.077 - H_Y0) : (inner ? 61.373 - H_Y0 : 0);
+        const h = half ? (inner ? 91.734 : 151.421) : (inner ? 91.733 : 151.42);
+        const start = { x: x / H_W, y: y / H_H, width: H_BW / H_W, height: h / H_H };
+        const end = { x: i / 14 - 0.001, y: half ? 0.5 - 0.001 : 0, width: 1 / 14 + 0.002, height: 0.5 + 0.002 };
+        Object.entries(start).forEach(([k, v]) => r.setAttribute(k, v));
+        cp.append(r); rects.push({ r, start, end });
+      });
+    });
+    svg.append(cp); fig.append(svg);   // a clipPath takes shapes only, so the scale sits on the clipPath itself
+    img.style.clipPath = img.style.webkitClipPath = 'url(#' + id + ')';
+
+    /* the first picture gets the full entrance (the H appears small, grows to the frame, then opens);
+       the ones after it start from the frame-sized H and open quickly, so the column reads as one rhythm */
+    const lead = fi === 0;
+    const st = { s: 1 };
+    const paint = () => cp.setAttribute('transform', 'translate(' + (0.5 - st.s / 2) + ' ' + (0.5 - st.s / 2) + ') scale(' + st.s + ')');
+    const tl = gsap.timeline({ paused: true });
+    let open;
+    if (lead) {
+      /* no growing: the picture shows through the frame-sized H, holds a beat, then the bars open to the full image */
+      tl.fromTo(img, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 0)
+        .fromTo(img, { scale: 1.15 }, { scale: 1, duration: 2.2, ease: 'expo.out' }, 0);
+      open = { at: 0.55, dur: 1.0, spread: 0.16 };
+    } else {
+      tl.fromTo(img, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: 'power1.out' }, 0)
+        .fromTo(img, { scale: 1.12 }, { scale: 1, duration: 1.3, ease: 'expo.out' }, 0);
+      open = { at: 0.12, dur: 0.6, spread: 0.1 };
+    }
+    rects.forEach(({ r, start, end }, k) => {
+      const col = Math.floor(k / 2), dist = Math.abs(col - 6.5) / 6.5;   // the bars close from the middle outward
+      tl.fromTo(r, { attr: start }, { attr: end, duration: open.dur, ease: 'expo.inOut' }, open.at + dist * open.spread);
+    });
+    const reset = () => { tl.timeScale(1).pause(0); paint(); };
+    reset();
+    hTls.push({ fig, tl, reset, lead });
+  });
+  const hMM2 = gsap.matchMedia();
+  /* desktop: the frame holds still; the first picture opens as the frame arrives, each next one opens over it
+     at its step, and closes again (quickly) when you scroll back above that step */
+  hMM2.add('(min-width: 901px)', () => {
+    const steps = $$('.q-steps [data-q]');
+    const qOn = n => $$('.q-list li').forEach((li, k) => li.classList.toggle('on', k === n));
+    hTls.forEach(({ tl, reset, lead }, k) => {
+      if (lead) ScrollTrigger.create({ trigger: '.q-media', start: 'top 80%', onEnter: () => tl.restart(), onLeaveBack: reset });
+      else if (steps[k]) ScrollTrigger.create({ trigger: steps[k], start: 'top 55%',
+        onEnter: () => { tl.timeScale(1).restart(); qOn(k); }, onLeaveBack: () => { tl.timeScale(2.2).reverse(); qOn(k - 1); } });
+    });
+    return () => hTls.forEach(h => h.reset());
+  });
+  /* mobile: the pictures sit in a column, each opens as it arrives and replays on every entry */
+  hMM2.add('(max-width: 900px)', () => {
+    hTls.forEach(({ fig, tl, reset }) => {
+      ScrollTrigger.create({ trigger: fig, start: 'top 82%', end: 'bottom 18%', onEnter: () => tl.restart(), onEnterBack: () => tl.restart() });
+      ScrollTrigger.create({ trigger: fig, start: 'top bottom', end: 'bottom top', onLeave: reset, onLeaveBack: reset });
+    });
+    return () => hTls.forEach(h => h.reset());
+  });
+
+  /* contact + footer: the photo behind them drifts the other way as the page scrolls, so the cards float over it */
+  if ($('.finale-bg')) gsap.fromTo('.finale-bg', { yPercent: -12 }, { yPercent: 12, ease: 'none',
+    scrollTrigger: { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+
+  /* FORMS: the badge steps back and the dots open into windows onto the place */
+  const dots = $('.fm-dots');
+  if (dots) {
+    /* same as the CSS: --p = clamp(44px, 5.2vw, 84px); a radius past 0.71 of it closes every gap */
+    const pitch = () => Math.min(84, Math.max(44, innerWidth * 0.052));
+    /* snap both tags to the grid lines between dots: whole cells only, so no circle is ever cut */
+    const stage = $('.fm-stage');
+    const placeTags = () => {
+      const p = pitch(), S = stage.clientWidth, H = stage.clientHeight;
+      const gut = parseFloat(getComputedStyle(stage).getPropertyValue('--gut')) || Math.min(40, Math.max(16, innerWidth * 0.028));
+      const lineX = k => S / 2 + (k + 0.5) * p, lineY = k => H / 2 + (k + 0.5) * p;
+      const firstX = v => Math.ceil((v - S / 2) / p - 0.5), firstY = v => Math.ceil((v - H / 2) / p - 0.5);
+      const lastX = v => Math.floor((v - S / 2) / p - 0.5), lastY = v => Math.floor((v - H / 2) / p - 0.5);
+      $$('.fm-tag', stage).forEach(t => {
+        t.style.inset = 'auto'; t.style.width = 'auto'; t.style.height = 'auto';
+        const r = t.getBoundingClientRect();
+        const w = Math.ceil((r.width + 8) / p) * p, h = Math.max(1, Math.ceil((parseFloat(getComputedStyle(t).fontSize) * 1.5) / p)) * p;
+        let x, y;
+        if (t.classList.contains('fm-tag-a')) { x = lineX(firstX(gut)); y = lineY(firstY(Math.max(96, H * 0.11))); }
+        else { x = lineX(lastX(S - gut)) - w; y = lineY(lastY(H - 32)) - h; }
+        Object.assign(t.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+      });
+    };
+    placeTags();
+    addEventListener('resize', placeTags);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(placeTags);
+    gsap.timeline({ scrollTrigger: { trigger: '.forms', start: 'top top', end: () => '+=' + innerHeight * 0.9, scrub: 0.5, invalidateOnRefresh: true } })
+      /* solid panels never go see-through: the type fades into the panel, then the panel wipes away */
+      .to('.fm-badge > *', { opacity: 0, duration: 0.15, ease: 'none' }, 0)
+      .fromTo('.fm-badge', { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(50% 50% 50% 50%)', ease: 'power2.in', duration: 0.3 }, 0.08)
+      .to('.fm-tag', { color: '#DEDEDE', duration: 0.12, ease: 'none' }, 0)
+      .fromTo('.fm-tag', { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 100% 0% 0%)', ease: 'power2.in', duration: 0.2 }, 0.1)
+      .fromTo(dots, { '--r': () => pitch() * 0.24 + 'px' }, { '--r': () => pitch() * 0.74 + 'px', ease: 'power2.in', duration: 1 }, 0.1)
+      .fromTo('.fm-bg', { scale: 1.16 }, { scale: 1, ease: 'none', duration: 1.1 }, 0);
+  }
+
+  /* counters */
+  $$('[data-count]').forEach(el => {
+    const end = +el.dataset.count, o = { v: 0 };
+    el.textContent = '0';
+    ScrollTrigger.create({
+      trigger: el, start: 'top 90%', once: true,
+      onEnter: () => gsap.to(o, { v: end, duration: 2, ease: 'expo.out', onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString('en-US'); } })
+    });
+  });
+
+
+  /* our values: once the section fills the screen it holds, and the five columns slide right to left */
+  const valsSec = $('#values'), valsRow = $('.vals');
+  if (valsSec && valsRow && !reduce) {
+    const hMM = gsap.matchMedia();
+    hMM.add('(min-width: 901px)', () => {
+      valsSec.classList.add('is-h');
+      const wrap = valsRow.parentElement;
+      const travel = () => {
+        const cs = getComputedStyle(wrap);
+        const inner = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        return Math.max(0, valsRow.scrollWidth - inner);
+      };
+      /* scroll budget: a short beat before the row moves, the slide itself, then a hold so the last card can be read */
+      const run = () => travel() * 1.3 + innerHeight * 0.75;
+      const size = () => { valsSec.style.height = (innerHeight + run()) + 'px'; };
+      size();
+      ScrollTrigger.addEventListener('refreshInit', size);
+      const tw = gsap.timeline({ scrollTrigger: { trigger: valsSec, start: 'top top', end: () => '+=' + run(), scrub: 0.9, invalidateOnRefresh: true } })
+        .to({}, { duration: 0.15 })
+        .to(valsRow, { x: () => -travel(), ease: 'power1.inOut', duration: 1 })
+        .to({}, { duration: 0.45 });
+      ScrollTrigger.refresh();
+      return () => {
+        ScrollTrigger.removeEventListener('refreshInit', size);
+        tw.scrollTrigger && tw.scrollTrigger.kill(); tw.kill();
+        valsSec.classList.remove('is-h'); valsSec.style.height = ''; gsap.set(valsRow, { clearProps: 'transform' });
+      };
+    });
+  }
+
+  /* footer wordmark rises */
+  const footLetters = $$('.ftr-mark .l');
+  gsap.set(footLetters, { yPercent: 105 });
+  /* plays each time the wordmark comes into view, sinks back when you scroll up past it */
+  gsap.to(footLetters, {
+    yPercent: 0, duration: 1.4, stagger: 0.07, ease: E,
+    scrollTrigger: { trigger: '.ftr-mark', start: 'top 92%', toggleActions: 'play none none reverse' }
+  });
+
+
+  /* FORMS intro card: carve a stepped window and two circle clusters out of the navy.
+     Window: an upper block from the top right of mid-card, joined to a wider lower block under the header.
+     Clusters: top-right beside the window, bottom-left above the headline. */
+  const intro = $('.fm-intro');
+  if (intro) {
+    const head = $('.fm-card-top', intro), body = $('.fm-intro-body', intro);
+    const carve = () => {
+      if (innerWidth <= 900) { intro.classList.remove('has-cut'); head.style.marginInlineEnd = ''; return; }
+      const W = intro.offsetWidth;
+      const P = parseFloat(getComputedStyle(intro).paddingLeft);
+      const G = Math.round(Math.min(48, Math.max(24, innerWidth * 0.022)));
+      const hp = Math.round(Math.min(48, Math.max(26, innerWidth * 0.024)));
+      const cw = hp * 4, ch = hp * 3;
+      const xA = Math.round(W * 0.5);
+      head.style.marginInlineEnd = (W - xA + G - P) + 'px';
+      const yA = P;
+      const yB = Math.round(head.offsetTop + head.offsetHeight + G);
+      const yEnd = body.offsetTop + Math.min(...[...body.children].map(el => el.offsetTop)) - G;   // above the headline and the figures
+      const xR = W - P - cw - G;
+      const xL = P + cw + G;
+      const r = (x, y, w, h) => ({ x: x, y: y, w: Math.max(0, w), h: Math.max(0, h) });
+      const A = r(xA, yA, xR - xA, yB - yA);
+      const B = r(xL, yB, xR - xL, yEnd - yB);
+      const T = r(W - P - cw, yA, cw, ch);
+      const Lc = r(P, yEnd - ch, cw, ch);
+      const H = intro.offsetHeight;
+      /* the navy is the outer rectangle minus the stepped window (A and B as one outline) minus 4x3 circles in each cluster */
+      let d = 'M0 0H' + W + 'V' + H + 'H0Z'
+        + 'M' + A.x + ' ' + A.y + 'H' + (A.x + A.w) + 'V' + (B.y + B.h) + 'H' + B.x + 'V' + B.y + 'H' + A.x + 'Z';
+      const rad = hp * 0.4;
+      [T, Lc].forEach(p => {
+        for (let i = 0; i < 4; i++) for (let k = 0; k < 3; k++) {
+          const cx = p.x + hp * (i + 0.5), cy = p.y + hp * (k + 0.5);
+          d += 'M' + (cx - rad) + ' ' + cy + 'a' + rad + ' ' + rad + ' 0 1 0 ' + (2 * rad) + ' 0a' + rad + ' ' + rad + ' 0 1 0 ' + (-2 * rad) + ' 0Z';
+        }
+      });
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><path fill-rule="evenodd" d="' + d + '"/></svg>';
+      intro.style.setProperty('--cut', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+      intro.classList.add('has-cut');
+    };
+    carve();
+    addEventListener('resize', carve);
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(carve);
+  }
+
+  /* FORMS deck: one card at a time rises, settles into its place and holds before the next arrives */
+  const deck = $('.fm-deck');
+  const cards = $$('.fm-card', deck);
+  const stackMM = gsap.matchMedia();
+  stackMM.add('(min-width: 901px)', () => {
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: deck, start: 'top top', end: () => '+=' + (deck.offsetHeight - innerHeight * 2), scrub: 0.8, invalidateOnRefresh: true }
+    });
+    tl.to({}, { duration: 0.5 });                                   // the intro card stands first
+    cards.slice(1).forEach((card, j) => {
+      const at = tl.duration();
+      const img = $('.fm-pic img', card);
+      const copy = $$('.fm-world-copy > *', card);
+      tl.fromTo(card, { y: () => innerHeight * 1.1, rotate: 1.2 }, { y: 0, rotate: 0, duration: 1, ease: 'power3.out' }, at);
+      cards.slice(0, j + 1).forEach((prev, n) => {
+        const depth = j + 1 - n;                                    // cards now sitting on top of it
+        tl.to(prev, { scale: 1 - depth * 0.035, '--dim': Math.min(0.18 * depth, 0.5), duration: 1, ease: 'power2.out' }, at);
+      });
+      if (img) tl.fromTo(img, { '--r': '0px', scale: 1.14 }, { '--r': '23px', scale: 1.04, duration: 0.9, ease: 'power2.inOut' }, at + 0.45);
+      if (copy.length) tl.fromTo(copy, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out' }, at + 0.5);
+      tl.to({}, { duration: 0.75 });                                // hold: the card stands before the next one moves
+    });
+    gsap.fromTo('.fm-stage', { '--veil': 0 }, { '--veil': 1, ease: 'none', scrollTrigger: { trigger: deck, start: 'top bottom', end: 'top 20%', scrub: true } });
+    $$('.fm-pic', deck).forEach(f => f.classList.add('is-masked'));
+    return () => $$('.fm-pic', deck).forEach(f => f.classList.remove('is-masked'));
+  });
+  addEventListener('load', () => ScrollTrigger.refresh());
+})();
