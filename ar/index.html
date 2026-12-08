@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="../styles.css?v=af783d3a">
+<link rel="stylesheet" href="../styles.css?v=2e77b949">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -342,10 +342,10 @@
       <div class="field"><label for="f-email">البريد الإلكتروني</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
       <fieldset class="field chips enq-type"><legend>تتواصل معنا بخصوص</legend>
         <div class="chip-set">
-          <label class="chip"><input type="radio" name="enquiry_type" value="general" checked><span>استفسارات عامة</span></label>
           <label class="chip"><input type="radio" name="enquiry_type" value="sales"><span>المبيعات</span></label>
           <label class="chip"><input type="radio" name="enquiry_type" value="marketing"><span>التسويق</span></label>
-          <label class="chip"><input type="radio" name="enquiry_type" value="partnership"><span>الشراكات</span></label>
+          <label class="chip"><input type="radio" name="enquiry_type" value="careers"><span>الوظائف</span></label>
+          <label class="chip"><input type="radio" name="enquiry_type" value="general" checked><span>استفسار عام</span></label>
         </div>
       </fieldset>
       <div class="enq-group" data-type="general">
@@ -355,7 +355,6 @@
             <option value="" disabled selected hidden>اختر</option>
             <option value="hidab">هضاب العقارية</option>
             <option value="forms">مشروع FORMS</option>
-            <option value="careers">الوظائف</option>
             <option value="other">موضوع آخر</option>
             </select></div>
         </div>
@@ -373,18 +372,19 @@
             </select></div>
         </div>
       </div>
-      <div class="enq-group" data-type="partnership" hidden>
+      <div class="enq-group" data-type="careers" hidden>
         <div class="field-row">
-          <div class="field"><label for="f-company">اسم الشركة</label><input id="f-company" name="company" type="text" autocomplete="organization" required data-msg="اكتب اسم الشركة."></div>
-          <div class="field"><label for="f-ptype">نوع الشراكة</label>
-            <select id="f-ptype" name="ptype" required data-msg="اختر نوع الشراكة." data-dd>
+          <div class="field"><label for="f-area">المجال الذي يهمك</label>
+            <select id="f-area" name="area" required data-msg="اختر المجال." data-dd>
             <option value="" disabled selected hidden>اختر</option>
-            <option value="operator">مشغّل أو علامة تجارية</option>
-            <option value="consultant">استشاري أو مصمّم</option>
-            <option value="contractor">مقاول أو مورّد</option>
-            <option value="investor">مستثمر</option>
-            <option value="other">موضوع آخر</option>
+            <option value="development">التطوير والمشروعات</option>
+            <option value="sales">المبيعات والتأجير</option>
+            <option value="operations">التشغيل والضيافة</option>
+            <option value="marketing">التسويق والاتصال</option>
+            <option value="finance">المالية والإدارة</option>
+            <option value="other-area">مجال آخر</option>
             </select></div>
+          <div class="field"><label for="f-link">رابط LinkedIn أو السيرة الذاتية <span class="opt">(اختياري)</span></label><input id="f-link" name="link" type="url" inputmode="url" autocomplete="url"></div>
         </div>
       </div>
       <div class="enq-group" data-type="sales" hidden>

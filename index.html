@@ -7,7 +7,7 @@
 <meta name="description" content="HIDAB Properties is a real estate developer that recognises the potential in a place and builds it to hold its value over time. First project: FORMS, New Cairo.">
 <meta name="theme-color" content="#EAE8DE">
 <link rel="icon" href="assets/logo/emblem.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=af783d3a">
+<link rel="stylesheet" href="styles.css?v=2e77b949">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -339,10 +339,10 @@
       <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
       <fieldset class="field chips enq-type"><legend>I am getting in touch about</legend>
         <div class="chip-set">
-          <label class="chip"><input type="radio" name="enquiry_type" value="general" checked><span>General inquiries</span></label>
           <label class="chip"><input type="radio" name="enquiry_type" value="sales"><span>Sales</span></label>
           <label class="chip"><input type="radio" name="enquiry_type" value="marketing"><span>Marketing</span></label>
-          <label class="chip"><input type="radio" name="enquiry_type" value="partnership"><span>Partnership</span></label>
+          <label class="chip"><input type="radio" name="enquiry_type" value="careers"><span>Careers</span></label>
+          <label class="chip"><input type="radio" name="enquiry_type" value="general" checked><span>General Inquiry</span></label>
         </div>
       </fieldset>
       <div class="enq-group" data-type="general">
@@ -352,7 +352,6 @@
             <option value="" disabled selected hidden>Choose one</option>
             <option value="hidab">HIDAB Properties</option>
             <option value="forms">The FORMS project</option>
-            <option value="careers">Careers</option>
             <option value="other">Something else</option>
             </select></div>
         </div>
@@ -370,18 +369,19 @@
             </select></div>
         </div>
       </div>
-      <div class="enq-group" data-type="partnership" hidden>
+      <div class="enq-group" data-type="careers" hidden>
         <div class="field-row">
-          <div class="field"><label for="f-company">Company</label><input id="f-company" name="company" type="text" autocomplete="organization" required data-msg="Please enter your company name."></div>
-          <div class="field"><label for="f-ptype">Partnership type</label>
-            <select id="f-ptype" name="ptype" required data-msg="Please choose a partnership type." data-dd>
+          <div class="field"><label for="f-area">Area of interest</label>
+            <select id="f-area" name="area" required data-msg="Please choose an area." data-dd>
             <option value="" disabled selected hidden>Choose one</option>
-            <option value="operator">Operator or brand</option>
-            <option value="consultant">Consultant or designer</option>
-            <option value="contractor">Contractor or supplier</option>
-            <option value="investor">Investor</option>
-            <option value="other">Something else</option>
+            <option value="development">Development and projects</option>
+            <option value="sales">Sales and leasing</option>
+            <option value="operations">Operations and hospitality</option>
+            <option value="marketing">Marketing and communications</option>
+            <option value="finance">Finance and administration</option>
+            <option value="other-area">Another area</option>
             </select></div>
+          <div class="field"><label for="f-link">LinkedIn or CV link <span class="opt">(optional)</span></label><input id="f-link" name="link" type="url" inputmode="url" autocomplete="url"></div>
         </div>
       </div>
       <div class="enq-group" data-type="sales" hidden>
