@@ -45,3 +45,23 @@ for name in ("styles.css", "main.js"):
     out = out.replace(f'"{name}"', f'"{name}?v={v}"')
 (ROOT / "index.html").write_text(out)
 print("index.html written,", len(out), "bytes")
+
+# Arabic page: the same template with the Arabic copy swapped in, served from /ar/ (paths point one level up)
+import re as _re
+import sys as _sys
+_sys.path.insert(0, str(ROOT / "src"))
+from ar import AR, COUNTRIES  # noqa: E402
+
+ar = out
+for en, tr in AR:
+    if en not in ar:
+        raise SystemExit("Arabic copy no longer matches the template: " + en[:80])
+    ar = ar.replace(en, tr)
+for en, tr in COUNTRIES.items():
+    ar = _re.sub(r'(<option value="[A-Z]{2}" data-dial="[^"]+"(?: selected)?>)' + _re.escape(en) + r' \(', lambda m: m.group(1) + tr + ' (', ar)
+ar = _re.sub(r'((?:src|href)=")(assets/|styles\.css|main\.js)', r'\1../\2', ar)
+ar = ar.replace('<link rel="stylesheet"', '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+                '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap">\n<link rel="stylesheet"', 1)
+(ROOT / "ar").mkdir(exist_ok=True)
+(ROOT / "ar" / "index.html").write_text(ar)
+print("ar/index.html written,", len(ar), "bytes")

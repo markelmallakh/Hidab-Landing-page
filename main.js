@@ -7,6 +7,8 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const hasGsap = !!(window.gsap && window.ScrollTrigger);
   const motion = hasGsap && !reduce;
+  const AR = document.documentElement.lang === 'ar', RTL = document.documentElement.dir === 'rtl';
+  const T = (en, ar) => AR ? ar : en;                  // the Arabic page carries its own copy for script-made text
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
@@ -65,7 +67,7 @@
   const setMenu = open => {
     menu.hidden = !open;
     menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.querySelector('span').textContent = open ? 'Close' : 'Menu';
+    menuBtn.querySelector('span').textContent = open ? T('Close', 'إغلاق') : T('Menu', 'القائمة');
     hdr.classList.toggle('menu-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
     if (lenis) open ? lenis.stop() : lenis.start();
@@ -124,14 +126,14 @@
     };
     /* rules: a few fields have their own check; anything else marked required just needs a value */
     const special = {
-      'f-name': v => v.trim().length > 1 || 'Please enter your name.',
-      'f-phone': v => v.replace(/\D/g, '').length >= 7 || 'Please enter a phone number we can reach you on.',
-      'f-email': v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Please enter a valid email address.'
+      'f-name': v => v.trim().length > 1 || T('Please enter your name.', 'اكتب اسمك.'),
+      'f-phone': v => v.replace(/\D/g, '').length >= 7 || T('Please enter a phone number we can reach you on.', 'اكتب رقمًا يمكننا التواصل معك عليه.'),
+      'f-email': v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || T('Please enter a valid email address.', 'تأكد من بريدك الإلكتروني.')
     };
     const ruleFor = el => {
       if (special[el.id]) return special[el.id];
       if (el.matches('fieldset.chips')) return 'req' in el.dataset ? (() => !!el.querySelector('input:checked') || el.dataset.msg || 'Please choose one.') : null;
-      return el.required ? (v => !!v.trim() || el.dataset.msg || 'Please fill in this field.') : null;
+      return el.required ? (v => !!v.trim() || el.dataset.msg || T('Please fill in this field.', 'هذا الحقل مطلوب.')) : null;
     };
     const check = el => { const r = ruleFor(el); if (!r || el.disabled) return true; const res = r(el.value || '', el); setErr(el, res === true ? '' : res); return res === true; };
     const live = () => $$('input, select, textarea, fieldset.chips', form).filter(el => el.type !== 'radio' && !el.disabled && ruleFor(el));
@@ -199,8 +201,8 @@
       const flag = iso => iso.toUpperCase().replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
       const list = [...ccSel.options].map(o => ({ iso: o.value, dial: o.dataset.dial, name: o.textContent.replace(/\s*\(.*\)$/, '') }));
       const cc = document.createElement('div'); cc.className = 'cc';
-      cc.innerHTML = '<button type="button" class="cc-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><span class="cc-flag" aria-hidden="true"></span><span class="cc-code"></span><svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>'
-        + '<div class="cc-menu" data-title="Country code"><label class="cc-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input type="text" placeholder="Search country or code" aria-label="Search country or code" autocomplete="off"></label><ul class="cc-list" role="listbox" aria-label="Country codes" data-lenis-prevent></ul></div>';
+      cc.innerHTML = '<button type="button" class="cc-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="' + T('Country code', 'رمز الدولة') + '"><span class="cc-flag" aria-hidden="true"></span><span class="cc-code"></span><svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>'
+        + '<div class="cc-menu" data-title="' + T('Country code', 'رمز الدولة') + '"><label class="cc-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input type="text" placeholder="' + T('Search country or code', 'ابحث باسم الدولة أو الرمز') + '" aria-label="' + T('Search country or code', 'ابحث باسم الدولة أو الرمز') + '" autocomplete="off"></label><ul class="cc-list" role="listbox" aria-label="' + T('Country codes', 'رموز الدول') + '" data-lenis-prevent></ul></div>';
       ccSel.parentNode.insertBefore(cc, ccSel); cc.prepend(ccSel);
       ccSel.tabIndex = -1;
       const btn = $('.cc-btn', cc), ul = $('.cc-list', cc), q = $('.cc-search input', cc);
@@ -209,7 +211,7 @@
       const render = () => {
         const s = q.value.trim().toLowerCase().replace(/^\+/, '');
         shown = list.filter(c => !s || c.name.toLowerCase().includes(s) || c.dial.replace('+', '').startsWith(s) || c.iso.toLowerCase() === s);
-        ul.innerHTML = shown.length ? shown.map((c, k) => '<li role="option" data-k="' + k + '" aria-selected="' + (c.iso === ccSel.value) + '"><span aria-hidden="true">' + flag(c.iso) + '</span><span>' + c.name + '</span><span class="cc-dial">' + c.dial + '</span></li>').join('') : '<li class="cc-empty" role="presentation">No match</li>';
+        ul.innerHTML = shown.length ? shown.map((c, k) => '<li role="option" data-k="' + k + '" aria-selected="' + (c.iso === ccSel.value) + '"><span aria-hidden="true">' + flag(c.iso) + '</span><span>' + c.name + '</span><span class="cc-dial">' + c.dial + '</span></li>').join('') : '<li class="cc-empty" role="presentation">' + T('No match', 'لا توجد نتائج') + '</li>';
         hi(Math.max(0, shown.findIndex(c => c.iso === ccSel.value)), true);
       };
       const hi = (k, keep) => {
@@ -241,7 +243,7 @@
     /* each sheet gets a close (x) button; it only shows on phones */
     const X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
     $$('.dd-menu, .cc-menu', form).forEach(m => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'sheet-x'; b.setAttribute('aria-label', 'Close'); b.innerHTML = X;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sheet-x'; b.setAttribute('aria-label', T('Close', 'إغلاق')); b.innerHTML = X;
       b.addEventListener('click', () => { const host = m.closest('.dd, .cc'); host && host._close && host._close(true); });
       if (m.tagName === 'UL') { const li = document.createElement('li'); li.className = 'sheet-x-wrap'; li.setAttribute('role', 'none'); li.append(b); m.prepend(li); } else m.prepend(b);
     });
@@ -273,12 +275,15 @@
     form.addEventListener('submit', e => {
       e.preventDefault();
       const bad = live().filter(el => !check(el));
-      if (bad.length) { (bad[0]._dd || bad[0]).focus(); status.textContent = 'Please check the highlighted fields.'; return; }
+      if (bad.length) { (bad[0]._dd || bad[0]).focus(); status.textContent = T('Please check the highlighted fields.', 'راجع الحقول المعلّمة.'); return; }
       status.textContent = '';
       /* Hook for development: POST new FormData(form) to the CRM / email endpoint here. */
       const name = $('#f-name').value.trim().split(' ')[0];
       form.classList.add('sent');
-      form.innerHTML = `<div class="sent-msg" tabindex="-1"><h3>Thank you${name ? ', ' + name.replace(/[&<>"']/g, '') : ''}.</h3><p>Your enquiry has reached our team. We will be in touch shortly using the details you shared.</p></div>`;
+      const who = name ? name.replace(/[&<>"']/g, '') : '';
+      form.innerHTML = AR
+        ? `<div class="sent-msg" tabindex="-1"><h3>شكرًا${who ? ' ' + who : ''}.</h3><p>وصلنا طلبك، وسنتواصل معك قريبًا.</p></div>`
+        : `<div class="sent-msg" tabindex="-1"><h3>Thank you${who ? ', ' + who : ''}.</h3><p>Your enquiry has reached our team. We will be in touch shortly using the details you shared.</p></div>`;
       const msg = $('.sent-msg', form);
       msg.focus();
       if (motion) gsap.fromTo(msg, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'expo.out' });
@@ -432,9 +437,9 @@
   const mTitle = $('.media-title'), mNote = $('.media-note-text');
   if (mTitle && mNote) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     const t = SplitText.create(mTitle, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
-    const n = SplitText.create(mNote, { type: 'words,chars', charsClass: 'tw-c' });
+    const n = SplitText.create(mNote, AR ? { type: 'words', wordsClass: 'tw-c' } : { type: 'words,chars', charsClass: 'tw-c' });
     mediaTl.fromTo(t.lines, { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', stagger: 0.08, duration: 0.35 }, 0.9)
-      .fromTo(n.chars, { opacity: 0.12 }, { opacity: 1, ease: 'none', stagger: { amount: 0.5 }, duration: 0.01 }, 1.1);
+      .fromTo(AR ? n.words : n.chars, { opacity: 0.12 }, { opacity: 1, ease: 'none', stagger: { amount: 0.5 }, duration: 0.01 }, 1.1);
     ScrollTrigger.refresh();
   });
 
@@ -444,7 +449,7 @@
   if (stText) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     const st = SplitText.create(stText, { type: 'lines,words', mask: 'lines', linesClass: 'split-line' });
     gsap.set(st.words, { opacity: 0.24 });
-    gsap.from(st.lines, { yPercent: 110, rotate: 2, transformOrigin: '0 100%', duration: 1.2, stagger: 0.09, ease: 'expo.out',
+    gsap.from(st.lines, { yPercent: 110, rotate: RTL ? -2 : 2, transformOrigin: RTL ? '100% 100%' : '0 100%', duration: 1.2, stagger: 0.09, ease: 'expo.out',
       scrollTrigger: { trigger: stText, start: 'top 82%', once: true } });
     gsap.to(st.words, { opacity: 1, ease: 'none', stagger: 0.06,
       scrollTrigger: { trigger: stText, start: 'top 92%', end: 'bottom 72%', scrub: 0.6 } });
@@ -632,7 +637,7 @@
       ScrollTrigger.addEventListener('refreshInit', size);
       const tw = gsap.timeline({ scrollTrigger: { trigger: valsSec, start: 'top top', end: () => '+=' + run(), scrub: 0.9, invalidateOnRefresh: true } })
         .to({}, { duration: 0.15 })
-        .to(valsRow, { x: () => -travel(), ease: 'power1.inOut', duration: 1 })
+        .to(valsRow, { x: () => (RTL ? 1 : -1) * travel(), ease: 'power1.inOut', duration: 1 })
         .to({}, { duration: 0.45 });
       ScrollTrigger.refresh();
       return () => {
