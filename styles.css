@@ -920,3 +920,4 @@ html[lang=ar] .hero-eyebrow{font-size:12px}
 
 /* FORMS world names follow the identity: set in capitals, semibold, tight */
 .fm-card-name{text-transform:uppercase;font-weight:600;letter-spacing:-.01em}
+@media (max-width:900px){.tel-fab{inset-block-end:calc(28px + env(safe-area-inset-bottom))}}
