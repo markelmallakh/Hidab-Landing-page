@@ -39,10 +39,12 @@
   const moveInd = k => {
     if (!ind) return;
     if (k < 0) { ind.classList.remove('on'); return; }
-    const l = navLinks[k], pad = 14;
+    const l = navLinks[k], pad = parseFloat(getComputedStyle(l).paddingLeft) || 0;
     ind.style.width = (l.offsetWidth - pad * 2) + 'px';
     ind.style.transform = `translateX(${l.offsetLeft + pad}px)`;
     ind.classList.add('on');
+    const nav = l.parentElement;                      // on mobile the tab row can scroll: keep the active tab in view
+    if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: l.offsetLeft - (nav.clientWidth - l.offsetWidth) / 2, behavior: 'smooth' });
   };
   const onScroll = () => {
     const mid = innerHeight * 0.3;
@@ -135,6 +137,19 @@
     const live = () => $$('input, select, textarea, fieldset.chips', form).filter(el => el.type !== 'radio' && !el.disabled && ruleFor(el));
     ['focusout', 'change'].forEach(ev => form.addEventListener(ev, e => { const el = (e.target.closest && e.target.closest('fieldset.chips')) || e.target; if (el.closest && el.closest('.err')) check(el); }));
 
+    /* phones: every menu opens as a bottom sheet over a dimmed page; the page holds still underneath */
+    const sheetMQ = matchMedia('(max-width: 600px)');
+    const scrim = document.createElement('div'); scrim.className = 'sheet-scrim'; scrim.setAttribute('aria-hidden', 'true');
+    (form.closest('.finale') || document.body).append(scrim);   // same stacking context as the sheets, so they sit above the dim
+    const sheet = on => {
+      const want = on && sheetMQ.matches;
+      if (document.documentElement.classList.contains('sheet-on') === want) return;
+      document.documentElement.classList.toggle('sheet-on', want);
+      if (lenis) want ? lenis.stop() : lenis.start();
+    };
+    const anyOpen = () => !!form.querySelector('.dd.open, .cc.open');
+    sheetMQ.addEventListener('change', () => sheet(anyOpen()));
+
     /* dropdowns: each select[data-dd] gets a button and a small menu; the select keeps the value */
     let ddN = 0;
     $$('select[data-dd]', form).forEach(sel => {
@@ -146,7 +161,7 @@
       btn.setAttribute('aria-controls', menu.id);
       const opts = [...sel.options].filter(o => !o.disabled);
       opts.forEach(o => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.dataset.v = o.value; li.textContent = o.textContent; menu.append(li); });
-      const lab = form.querySelector('label[for="' + sel.id + '"]'); if (lab) { lab.htmlFor = btn.id; lab.id = lab.id || sel.id + '-lab'; menu.setAttribute('aria-labelledby', lab.id); }
+      const lab = form.querySelector('label[for="' + sel.id + '"]'); if (lab) { menu.dataset.title = lab.textContent.trim(); lab.htmlFor = btn.id; lab.id = lab.id || sel.id + '-lab'; menu.setAttribute('aria-labelledby', lab.id); }
       sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
       sel.parentNode.insertBefore(box, sel); box.append(sel, btn, menu);
       sel._dd = btn;
@@ -159,10 +174,10 @@
         items.forEach(li => li.setAttribute('aria-selected', li.dataset.v === sel.value ? 'true' : 'false'));
       };
       const hi = k => { act = (k + items.length) % items.length; items.forEach((li, n) => li.classList.toggle('act', n === act)); };
-      const open = () => { $$('.dd.open', form).forEach(d => d !== box && d._close()); box.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); hi(Math.max(0, items.findIndex(li => li.dataset.v === sel.value))); };
-      const close = () => { box.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+      const open = () => { $$('.dd.open', form).forEach(d => d !== box && d._close()); box.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); sheet(true); hi(Math.max(0, items.findIndex(li => li.dataset.v === sel.value))); };
+      const close = () => { box.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); sheet(anyOpen()); };
       box._close = close;
-      const pick = k => { sel.value = items[k].dataset.v; paint(); close(); btn.focus(); sel.dispatchEvent(new Event('change', { bubbles: true })); };
+      const pick = k => { sel.value = items[k].dataset.v; paint(); close(); btn.focus({ preventScroll: true }); sel.dispatchEvent(new Event('change', { bubbles: true })); };
       btn.addEventListener('click', () => box.classList.contains('open') ? close() : open());
       btn.addEventListener('keydown', e => {
         const isOpen = box.classList.contains('open');
@@ -185,7 +200,7 @@
       const list = [...ccSel.options].map(o => ({ iso: o.value, dial: o.dataset.dial, name: o.textContent.replace(/\s*\(.*\)$/, '') }));
       const cc = document.createElement('div'); cc.className = 'cc';
       cc.innerHTML = '<button type="button" class="cc-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><span class="cc-flag" aria-hidden="true"></span><span class="cc-code"></span><svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg></button>'
-        + '<div class="cc-menu"><label class="cc-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input type="text" placeholder="Search country or code" aria-label="Search country or code" autocomplete="off"></label><ul class="cc-list" role="listbox" aria-label="Country codes" data-lenis-prevent></ul></div>';
+        + '<div class="cc-menu" data-title="Country code"><label class="cc-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5"/></svg><input type="text" placeholder="Search country or code" aria-label="Search country or code" autocomplete="off"></label><ul class="cc-list" role="listbox" aria-label="Country codes" data-lenis-prevent></ul></div>';
       ccSel.parentNode.insertBefore(cc, ccSel); cc.prepend(ccSel);
       ccSel.tabIndex = -1;
       const btn = $('.cc-btn', cc), ul = $('.cc-list', cc), q = $('.cc-search input', cc);
@@ -204,9 +219,9 @@
         const li = ul.children[act]; if (li && !keep) li.scrollIntoView({ block: 'nearest' });
         if (li && keep) ul.scrollTop = li.offsetTop - ul.clientHeight / 2 + li.offsetHeight / 2;
       };
-      const open = () => { $$('.dd.open', form).forEach(d => d._close()); cc.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); q.value = ''; render(); setTimeout(() => q.focus({ preventScroll: true }), 30); };
-      const close = (focusBtn) => { cc.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); if (focusBtn) btn.focus(); };
-      const pick = k => { if (!shown[k]) return; ccSel.value = shown[k].iso; paint(); close(false); $('#f-phone').focus(); };
+      const open = () => { $$('.dd.open', form).forEach(d => d._close()); cc.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); sheet(true); q.value = ''; render(); if (!sheetMQ.matches) setTimeout(() => q.focus({ preventScroll: true }), 30); };   // phones: no keyboard until they tap search
+      const close = (focusBtn) => { if (!cc.classList.contains('open')) return; cc.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); sheet(anyOpen()); if (focusBtn) btn.focus({ preventScroll: true }); };
+      const pick = k => { if (!shown[k]) return; ccSel.value = shown[k].iso; paint(); close(false); if (!sheetMQ.matches) $('#f-phone').focus(); };
       btn.addEventListener('click', () => cc.classList.contains('open') ? close(true) : open());
       btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
       q.addEventListener('input', render);
@@ -219,8 +234,17 @@
       ul.addEventListener('mousemove', e => { const li = e.target.closest('li[data-k]'); if (li) hi(+li.dataset.k, true); });
       ul.addEventListener('click', e => { const li = e.target.closest('li[data-k]'); if (li) pick(+li.dataset.k); });
       document.addEventListener('click', e => { if (!e.target.closest('.cc')) close(false); });
+      cc._close = close;
       paint();
     }
+
+    /* each sheet gets a close (x) button; it only shows on phones */
+    const X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+    $$('.dd-menu, .cc-menu', form).forEach(m => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sheet-x'; b.setAttribute('aria-label', 'Close'); b.innerHTML = X;
+      b.addEventListener('click', () => { const host = m.closest('.dd, .cc'); host && host._close && host._close(true); });
+      if (m.tagName === 'UL') { const li = document.createElement('li'); li.className = 'sheet-x-wrap'; li.setAttribute('role', 'none'); li.append(b); m.prepend(li); } else m.prepend(b);
+    });
 
     /* enquiry type switch: show only that type's fields, and keep the hidden ones out of validation and the payload */
     const types = $$('input[name="enquiry_type"]', form);
@@ -243,7 +267,7 @@
       const d = e.detail || {};
       if (!d.type) return;
       setType(d.type, true);
-      if (d.space) { const s = $('#f-space'); if (s) { s.value = d.space; s._paint && s._paint(); } const p = $('#f-project'); if (p && !p.value) { p.value = 'forms'; p._paint && p._paint(); } }
+      if (d.space) { const s = $('#f-space'); if (s) { s.value = d.space; s._paint && s._paint(); } }
     });
     setType((types.find(r => r.checked) || types[0]).value, false);
     form.addEventListener('submit', e => {
@@ -306,6 +330,19 @@
       qFigs.forEach(f => f.matches('figure') && f.classList.toggle('is-on', +f.dataset.q === n));
     }), { rootMargin: '-45% 0px -45% 0px' });
     qFigs.forEach(f => io.observe(f));
+  }
+
+  /* ---------- approach captions (mobile): rise in under their picture, replay when it comes back ---------- */
+  const qCaps = $$('.q-cap');
+  if (qCaps.length) {
+    if (!motion || !('IntersectionObserver' in window)) qCaps.forEach(c => c.classList.add('is-in'));
+    else {
+      const cio = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('is-in');
+        else if (e.boundingClientRect.top > 0) e.target.classList.remove('is-in');   // reset only once it is below the fold again
+      }), { rootMargin: '0px 0px -8% 0px' });
+      qCaps.forEach(c => cio.observe(c));
+    }
   }
 
   /* ---------- hairlines draw across when reached ---------- */
@@ -607,6 +644,40 @@
   }
 
   /* footer wordmark rises */
+  /* footer wordmark as a window: the letters become an SVG mask over a copy of the finale photo,
+     kept aligned with the real one (parallax included), so the card reads as cut through to the picture */
+  (() => {
+    const svg = $('.ftr-mark svg'), bg = $('.finale-bg');
+    if (!svg || !bg) return;
+    const NS = 'http://www.w3.org/2000/svg';
+    const vb = svg.viewBox.baseVal;
+    const mask = document.createElementNS(NS, 'mask');
+    mask.id = 'ftr-cut'; mask.setAttribute('maskUnits', 'userSpaceOnUse');
+    ['x', 'y', 'width', 'height'].forEach(k => mask.setAttribute(k, vb[k]));
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('fill', '#fff');
+    $$('.l', svg).forEach(l => g.append(l));
+    mask.append(g);
+    const defs = document.createElementNS(NS, 'defs'); defs.append(mask);
+    const pic = document.createElementNS(NS, 'image');
+    pic.setAttribute('href', bg.currentSrc || bg.src);
+    pic.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    pic.setAttribute('mask', 'url(#ftr-cut)');
+    const shade = document.createElementNS(NS, 'rect');           // 20% black over the photo, inside the letters only
+    ['x', 'y', 'width', 'height'].forEach(k => shade.setAttribute(k, vb[k]));
+    shade.setAttribute('fill', 'rgba(0,0,0,.2)'); shade.setAttribute('mask', 'url(#ftr-cut)');
+    svg.append(defs, pic, shade);
+    const sync = () => {
+      const s = svg.getBoundingClientRect();
+      if (s.bottom < 0 || s.top > innerHeight || !s.width) return;
+      const b = bg.getBoundingClientRect(), k = vb.width / s.width;
+      pic.setAttribute('x', vb.x + (b.left - s.left) * k);
+      pic.setAttribute('y', vb.y + (b.top - s.top) * k);
+      pic.setAttribute('width', b.width * k);
+      pic.setAttribute('height', b.height * k);
+    };
+    sync();
+    gsap.ticker.add(sync);
+  })();
   const footLetters = $$('.ftr-mark .l');
   gsap.set(footLetters, { yPercent: 105 });
   /* plays each time the wordmark comes into view, sinks back when you scroll up past it */
