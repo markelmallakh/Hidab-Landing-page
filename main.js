@@ -12,6 +12,17 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
+  /* no orphans: the last two words of every paragraph and small heading travel together.
+     Browsers with text-wrap:pretty also rebalance; this non-breaking space covers the rest. */
+  $$('p, h3, dd, figcaption, .lead, .fm-card-meta, label').forEach(el => {
+    if (el.closest('[data-split], .hdr, .menu, .fm-chips, .logo-marquee') || el.matches('[data-split]')) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let last = null; while (w.nextNode()) if (w.currentNode.nodeValue.trim()) last = w.currentNode;
+    if (!last) return;
+    const v = last.nodeValue, m = v.match(/^([\s\S]*\S) +(\S+\s*)$/);
+    if (m && m[2].trim().length < 14) last.nodeValue = m[1] + ' ' + m[2];
+  });
+
   let seenIntro = false;
   try { seenIntro = sessionStorage.getItem('hidab-intro') === '1'; } catch (e) {}
   if (!motion) root.classList.add('no-motion', 'no-loader');
@@ -63,6 +74,52 @@
   addEventListener('resize', () => { activeIdx = -2; onScroll(); });
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { activeIdx = -2; onScroll(); });
   onScroll();
+
+  /* auto contrast: read what sits behind the header (photo or solid ground) and pick the text colour
+     with the higher contrast ratio, bone or ink. Photos keep the light header on its dark tint. */
+  const lum = (r, g, b) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+    .reduce((s, v, n) => s + v * [0.2126, 0.7152, 0.0722][n], 0);
+  const L_BONE = lum(234, 232, 222), L_INK = lum(23, 23, 24);
+  const groundAt = (x, y) => {                     // 'light' | 'dark' | null for one point
+    for (const el of document.elementsFromPoint(x, y)) {
+      if (hdr.contains(el) || el.closest('.tel-fab, .sheet-scrim, .loader, .skip')) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || +cs.opacity < 0.3) continue;
+      if (/^(IMG|VIDEO|CANVAS|PICTURE)$/.test(el.tagName) || /url\(/.test(cs.backgroundImage)) return 'dark';
+      const m = cs.backgroundColor.match(/[\d.]+/g);
+      if (!m || (m[3] !== undefined && +m[3] < 0.5)) continue;
+      const L = lum(+m[0], +m[1], +m[2]);
+      return (L + 0.05) / (L_INK + 0.05) > (L_BONE + 0.05) / (L + 0.05) ? 'light' : 'dark';
+    }
+    return 'light';                                 // nothing painted: the bone body shows through
+  };
+  let tone = '', toneRaf = 0;
+  const checkTone = () => {
+    toneRaf = 0;
+    const y = hdr.offsetHeight * 0.5, w = innerWidth;
+    const votes = [0.2, 0.5, 0.8].map(p => groundAt(w * p, y));
+    const t = votes.filter(v => v === 'light').length >= 2 ? 'light' : 'dark';
+    if (t !== tone) { tone = t; hdr.classList.toggle('is-light', t === 'light'); }
+  };
+  const queueTone = () => { if (!toneRaf) toneRaf = requestAnimationFrame(checkTone); };
+  addEventListener('scroll', queueTone, { passive: true });
+  addEventListener('resize', queueTone);
+  addEventListener('load', queueTone);
+  setInterval(queueTone, 600);                      // pinned scenes and sliding cards change the ground without a scroll event
+  queueTone();
+
+  /* in the closing section (form + footer) the header slides away while you read down, and drops back in as soon as you scroll up */
+  const finale = $('.finale');
+  let lastY = scrollY, hidAcc = 0;
+  const hideCheck = () => {
+    const y = scrollY, dy = y - lastY; lastY = y;
+    const inFinale = finale && finale.getBoundingClientRect().top <= hdr.offsetHeight;
+    if (!inFinale || hdr.classList.contains('menu-open') || root.classList.contains('sheet-on')) { hidAcc = 0; hdr.classList.remove('is-away'); return; }
+    hidAcc = (Math.sign(dy) === Math.sign(hidAcc) ? hidAcc : 0) + dy;      // a little travel in one direction before it reacts
+    if (hidAcc > 12) hdr.classList.add('is-away');
+    else if (hidAcc < -8) hdr.classList.remove('is-away');
+  };
+  addEventListener('scroll', hideCheck, { passive: true });
 
   const setMenu = open => {
     menu.hidden = !open;
@@ -337,6 +394,27 @@
     qFigs.forEach(f => io.observe(f));
   }
 
+  /* ---------- FAQ picture: opens upward when reached, then the photo drifts against the scroll ---------- */
+  const faqPic = $('.faq-pic');
+  if (faqPic) {
+    if (!motion) faqPic.classList.add('is-in');
+    else {
+      ScrollTrigger.create({ trigger: faqPic, start: 'top 85%', once: true, onEnter: () => faqPic.classList.add('is-in') });
+      gsap.fromTo(faqPic.querySelector('img'), { yPercent: -9 }, { yPercent: 9, ease: 'none',
+        scrollTrigger: { trigger: faqPic, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
+    }
+  }
+
+  /* ---------- FAQ: one answer open at a time; the page re-measures once the height settles ---------- */
+  const faqItems = $$('.faq-item');
+  let faqT;
+  faqItems.forEach(it => it.querySelector('button').addEventListener('click', () => {
+    const open = !it.classList.contains('is-open');
+    faqItems.forEach(o => { const on = o === it && open; o.classList.toggle('is-open', on); o.querySelector('button').setAttribute('aria-expanded', String(on)); });
+    clearTimeout(faqT);
+    faqT = setTimeout(() => { if (window.ScrollTrigger) ScrollTrigger.refresh(); if (lenis) lenis.resize(); }, 560);
+  }));
+
   /* ---------- approach captions (mobile): rise in under their picture, replay when it comes back ---------- */
   const qCaps = $$('.q-cap');
   if (qCaps.length) {
@@ -438,7 +516,8 @@
   if (mTitle && mNote) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     const t = SplitText.create(mTitle, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
     const n = SplitText.create(mNote, AR ? { type: 'words', wordsClass: 'tw-c' } : { type: 'words,chars', charsClass: 'tw-c' });
-    mediaTl.fromTo(t.lines, { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', stagger: 0.08, duration: 0.35 }, 0.9)
+    gsap.set(t.lines, { yPercent: 115 });   // every line starts below its mask, so none shows before its turn
+    mediaTl.fromTo(t.lines, { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', stagger: 0.08, duration: 0.35, immediateRender: true }, 0.9)
       .fromTo(AR ? n.words : n.chars, { opacity: 0.12 }, { opacity: 1, ease: 'none', stagger: { amount: 0.5 }, duration: 0.01 }, 1.1);
     ScrollTrigger.refresh();
   });
@@ -566,6 +645,22 @@
     });
     return () => hTls.forEach(h => h.reset());
   });
+
+  /* form entrance: the card rises and unfolds from its lower edge, its rows settle in one after another,
+     and the emblem's bars grow from the middle out */
+  const encForm = $('#enquiry');
+  if (encForm) {
+    const rows = [...encForm.children].filter(el => !el.matches('.form-mark, .form-head')).concat($$('.form-head p', encForm));
+    const bars = $$('.form-mark rect', encForm);
+    gsap.set(encForm, { y: 90, scale: 0.96, clipPath: 'inset(18% 0% 0% 0% round 14px)', opacity: 0, transformOrigin: '50% 100%' });
+    gsap.set(rows, { opacity: 0, y: 22 });
+    gsap.set(bars, { scaleY: 0, transformOrigin: '50% 50%' });
+    gsap.timeline({ scrollTrigger: { trigger: '.contact', start: 'top 78%', once: true } })
+      .to(encForm, { y: 0, scale: 1, opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 14px)', duration: 1.3, ease: 'expo.out' })
+      .to(rows, { opacity: 1, y: 0, duration: 0.9, stagger: 0.06, ease: E, clearProps: 'transform' }, 0.25)
+      .to(bars, { scaleY: 1, duration: 0.8, stagger: { each: 0.018, from: 'center' }, ease: 'expo.out' }, 0.45)
+      .set(encForm, { clearProps: 'transform,clipPath' });
+  }
 
   /* contact + footer: the photo behind them drifts the other way as the page scrolls, so the cards float over it */
   if ($('.finale-bg')) gsap.fromTo('.finale-bg', { yPercent: -12 }, { yPercent: 12, ease: 'none',
