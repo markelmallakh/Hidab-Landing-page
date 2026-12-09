@@ -154,7 +154,7 @@ AR = [
     ('aria-label="Partner logos"', 'aria-label="شعارات الشركاء"'),
 
     # form
-    ('>Request Interest.<', '>سجل اهتمامك بمشروعات هضاب<'),
+    ('>Request Interest.<', '>سجل اهتمامك<'),
     ('<p>Tell us what you need and the right person will reply.</p>', '<p>شاركنا استفسارك وسيتواصل معك المستشار المختص.</p>'),
     ('<label for="f-name">Full name</label>', '<label for="f-name">الاسم بالكامل</label>'),
     ('<label for="f-phone">Phone</label>', '<label for="f-phone">رقم الهاتف</label>'),
