@@ -10,7 +10,7 @@ company is هضاب.
 AR = [
     # head
     ('<html lang="en" dir="ltr">', '<html lang="ar" dir="rtl">'),
-    ('<title>HIDAB Properties · Raising Grounds</title>', '<title>هضاب العقارية · نرتقي بالأرض</title>'),
+    ('<title>HIDAB Properties | Real Estate Developer in New Cairo</title>', '<title>هضاب العقارية | مطوّر عقاري في القاهرة الجديدة</title>'),
     ('content="HIDAB Properties is a real estate developer that recognises the potential in a place and builds it to hold its value over time. First project: FORMS, New Cairo."',
      'content="هضاب العقارية مطوّر عقاري يرى إمكانات كل مكان، ويبنيه ليحتفظ بقيمته مع الوقت. أول مشروعاتنا FORMS في القاهرة الجديدة."'),
 
@@ -28,20 +28,20 @@ AR = [
     ('<a href="#faq"><span class="nav-s">FAQs</span></a>', '<a href="#faq">الأسئلة<span class="nav-l"> الشائعة</span></a>'),
     ('<a href="#partners">Partners</a>', '<a href="#partners">شركاؤنا</a>'),
     ('aria-label="Call our hotline, 17345"', 'aria-label="اتصل بالخط الساخن 17345"'),
-    ('<span class="lbl-lg">Request interest</span><span class="lbl-sm">Request interest</span>', '<span class="lbl-lg">سجّل اهتمامك</span><span class="lbl-sm">سجّل اهتمامك</span>'),
+    ('<span class="lbl-lg">Register interest</span><span class="lbl-sm">Register interest</span>', '<span class="lbl-lg">سجّل اهتمامك الآن</span><span class="lbl-sm">سجّل اهتمامك الآن</span>'),
     ('<span>Menu</span>', '<span>القائمة</span>'),
-    ('<a href="#contact">Request interest</a>', '<a href="#contact">سجّل اهتمامك</a>'),
+    ('<a href="#contact">Register interest</a>', '<a href="#contact">سجّل اهتمامك الآن</a>'),
     ('<a href="tel:17345">Hotline <b>17345</b></a> · info@hidab.com', '<a href="tel:17345">الخط الساخن <b>17345</b></a> · info@hidab.com'),
     ('<a class="lang-sw" href="ar/" lang="ar" hreflang="ar">العربية</a>', '<a class="lang-sw" href="../" lang="en" hreflang="en">English</a>'),
     ('<a class="lang-sw lang-sw-ftr" href="ar/" lang="ar" hreflang="ar">العربية</a>', '<a class="lang-sw lang-sw-ftr" href="../" lang="en" hreflang="en">English</a>'),
 
     # hero
-    ('>Real Estate Developer in New Cairo, Egypt<', '>مطوّر عقاري في القاهرة الجديدة، مصر<'),
+    ('>Real Estate Developer in New Cairo<', '>مطوّر عقاري في القاهرة الجديدة<'),
     ('<span class="sr-only">HIDAB Properties. </span><span class="hero-title-text" aria-hidden="true">Raising Grounds.</span>',
      '<span class="sr-only">هضاب العقارية. </span><span class="hero-title-text" aria-hidden="true">نرتقي بالأرض.</span>'),
     ('>A real estate developer that recognises the potential in a place, and builds it to hold its value over time.<',
      '>نرى ما يمكن أن يصبح عليه كل مكان، ونبنيه ليحتفظ بقيمته مع الوقت.<'),
-    ('<span class="cta-label"><span>Request interest</span></span>', '<span class="cta-label"><span>سجّل اهتمامك</span></span>'),
+    ('<span class="cta-label"><span>Register interest</span></span>', '<span class="cta-label"><span>سجّل اهتمامك الآن</span></span>'),
     ('aria-label="Scroll to About"', 'aria-label="انتقل إلى من نحن"'),
 
     # statement + insights
