@@ -1050,3 +1050,4 @@ html[lang=ar] .fm-intro .lead{font-size:15px;line-height:1.7}
 .ftr .lang-sw-ftr{text-decoration:none}
 .ftr .lang-sw-ftr:hover{color:var(--copper)}
 @media (min-width:601px){.contact .form-head .form-mark{align-self:center;height:84%}.contact .form-head .form-mark svg{height:100%}}
+.contact .form .cta{--h:56px;--ic:36px;--pe:10px}
