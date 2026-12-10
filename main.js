@@ -555,6 +555,30 @@
     onEnter: b => gsap.fromTo(b, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.2, delay: 0.25, stagger: 0.09, ease: E, overwrite: true })
   });
 
+  /* vision & mission: the vision is read word by word; then a picture opens from a window to the full screen,
+     drifting slower than the page, and the mission rises over it before Our Values takes over */
+  const vmLead = $('.vm-v-lead'), vmScene = $('.vm-scene');
+  if (vmLead) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    const st = SplitText.create(vmLead, { type: 'lines,words', mask: 'lines', linesClass: 'split-line' });
+    gsap.set(st.words, { opacity: 0.16 });
+    gsap.from(st.lines, { yPercent: 110, duration: 1.3, stagger: 0.1, ease: E, scrollTrigger: { trigger: vmLead, start: 'top 85%', once: true } });
+    gsap.to(st.words, { opacity: 1, ease: 'none', stagger: 0.05, scrollTrigger: { trigger: vmLead, start: 'top 72%', end: 'bottom 38%', scrub: 0.6 } });
+    ScrollTrigger.refresh();
+  });
+  if (vmScene) {
+    const pic = $('.vm-scene-pic', vmScene), img = $('img', pic), shade = $('.vm-shade', pic), mText = $$('.vm-m > *', vmScene);
+    const phone = () => innerWidth <= 900;
+    gsap.set(mText, { opacity: 0, y: 46 });
+    gsap.set(shade, { opacity: 0 });
+    gsap.timeline({ scrollTrigger: { trigger: vmScene, start: 'top bottom', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } })
+      .fromTo(pic, { clipPath: () => phone() ? 'inset(16% 7% 16% 7% round 16px)' : 'inset(15% 22% 15% 22% round 20px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 1.35 }, 0)
+      .fromTo(img, { scale: 1.22, yPercent: -6 }, { scale: 1, yPercent: 6, ease: 'none', duration: 2.8 }, 0)
+      .to(shade, { opacity: 1, ease: 'none', duration: 0.4 }, 1.2)
+      .to(mText, { opacity: 1, y: 0, ease: 'power2.out', duration: 0.42, stagger: 0.14 }, 1.45)
+      .to({}, { duration: 0.1 }, 2.7);
+  }
+
   /* pictures open through the emblem's vertical bars */
   $$('[data-bars]').forEach(fig => {
     const wrap = document.createElement('span');
@@ -734,12 +758,20 @@
         .to({}, { duration: 0.15 })
         .to(valsRow, { x: () => (RTL ? 1 : -1) * travel(), ease: 'power1.inOut', duration: 1 })
         .to({}, { duration: 0.45 });
+      /* parallax: as the row slides, each photo drifts the other way inside its card; the words stay put */
+      const dir = RTL ? -1 : 1;
+      tw.fromTo($$('.val img', valsRow), { xPercent: -8 * dir }, { xPercent: 8 * dir, ease: 'none', duration: 1.6 }, 0);
       ScrollTrigger.refresh();
       return () => {
         ScrollTrigger.removeEventListener('refreshInit', size);
         tw.scrollTrigger && tw.scrollTrigger.kill(); tw.kill();
         valsSec.classList.remove('is-h'); valsSec.style.height = ''; gsap.set(valsRow, { clearProps: 'transform' });
+        gsap.set($$('.val img', valsRow), { clearProps: 'transform' });
       };
+    });
+    hMM.add('(max-width: 900px)', () => {
+      $$('.val img', valsRow).forEach(img => gsap.fromTo(img, { yPercent: -7 }, { yPercent: 7, ease: 'none',
+        scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
     });
   }
 

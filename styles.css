@@ -1081,3 +1081,75 @@ html[lang=ar] .fm-intro .lead{font-size:15px;line-height:1.7}
 .ftr-k{font-size:13px;font-weight:500;letter-spacing:.01em;color:var(--ink)}
 .ftr-tel b{font-size:1.1em}
 .ftr .ftr-col .lang-sw-ftr{margin-block-start:0}
+
+/* Approach: scaled pictures must not nudge the page sideways on phones */
+.decision{overflow-x:clip}
+
+/* VISION & MISSION: the vision stands alone on bone; a picture opens as a window, fills the screen and the mission rises over it */
+.vm{background:var(--bone);color:var(--ink)}
+.vm-k{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--copper)}
+.vm-k::before{content:"";width:36px;height:1px;background:currentColor}
+.vm-vision{min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,3vw,44px);padding-block:var(--sec)}
+.vm-v-lead{font-size:clamp(34px,4.4vw,80px);font-weight:500;line-height:1.04;letter-spacing:-.035em;max-width:16em;text-wrap:balance}
+.vm-v-lead .split-line{padding-block-end:.06em;margin-block-end:-.06em}
+.vm-v-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gut)}
+.vm-v-text{grid-column:2;font-size:clamp(16px,1.15vw,19px);line-height:1.6;color:var(--muted);max-width:36em}
+.vm-scene{position:relative;height:280svh}
+.vm-stage{position:sticky;inset-block-start:0;height:100svh;overflow:hidden}
+.vm-scene-pic{position:absolute;inset:0;margin:0;overflow:hidden;background:var(--ink)}
+.vm-scene-pic img{position:absolute;inset-block:-9% auto;inset-inline:0;width:100%;height:118%;object-fit:cover;object-position:50% 58%}
+.vm-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,12,13,.8) 0%,rgba(12,12,13,.52) 45%,rgba(12,12,13,.12) 82%),linear-gradient(to top,rgba(12,12,13,.45),rgba(12,12,13,0) 45%)}
+[dir=rtl] .vm-shade{background:linear-gradient(270deg,rgba(12,12,13,.8) 0%,rgba(12,12,13,.52) 45%,rgba(12,12,13,.12) 82%),linear-gradient(to top,rgba(12,12,13,.45),rgba(12,12,13,0) 45%)}
+.vm-m{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,2vw,30px);color:var(--bone)}
+.vm-m .vm-k{color:var(--mustard)}
+.vm-m-lead{font-size:clamp(26px,2.7vw,48px);font-weight:500;line-height:1.12;letter-spacing:-.025em;max-width:21em;text-wrap:balance}
+.vm-m-text{font-size:clamp(15px,1.08vw,18px);line-height:1.62;color:rgba(234,232,222,.84);max-width:38em}
+.no-motion .vm-scene{height:auto}
+.no-motion .vm-stage{position:relative;height:auto;min-height:100svh}
+.no-motion .vm-m{position:relative;min-height:100svh;padding-block:var(--sec)}
+@media (max-width:900px){
+  .vm-vision{min-height:0;gap:22px}
+  .vm-v-lead{font-size:31px;line-height:1.08}
+  .vm-v-body{grid-template-columns:minmax(0,1fr)}
+  .vm-v-text{grid-column:1;font-size:15px}
+  .vm-scene{height:230svh}
+  .vm-shade,[dir=rtl] .vm-shade{background:linear-gradient(to top,rgba(12,12,13,.9) 0%,rgba(12,12,13,.68) 55%,rgba(12,12,13,.3) 100%)}
+  .vm-m{justify-content:flex-end;padding-block-end:clamp(40px,8svh,72px);gap:16px}
+  .vm-m-lead{font-size:22px;line-height:1.2}
+  .vm-m-text{font-size:14px;line-height:1.6}
+}
+html[lang=ar] .vm-k{letter-spacing:0;font-size:15px}
+html[lang=ar] .vm-v-lead{font-size:clamp(30px,3.8vw,68px);line-height:1.35}
+html[lang=ar] .vm-v-text,html[lang=ar] .vm-m-text{line-height:1.85}
+html[lang=ar] .vm-m-lead{font-size:clamp(24px,2.4vw,42px);line-height:1.4}
+@media (max-width:900px){html[lang=ar] .vm-v-lead{font-size:26px}html[lang=ar] .vm-m-lead{font-size:20px}html[lang=ar] .vm-m-text{font-size:13px;line-height:1.75}}
+
+/* OUR VALUES: parallax inside the cards. The photos are wider (desktop) or taller (phones) than their card so they can drift */
+.val img{transition:none}
+.model.is-h .val img{inset-block:0;inset-inline-start:-12%;width:124%}
+@media (max-width:900px){.val img{inset-block-start:-9%;height:118%}}
+
+/* phones: the mission sits at the top so the person in the picture stays in view below it */
+@media (max-width:900px){
+  .vm-m{justify-content:flex-start;padding-block:calc(var(--hdr-h,104px) + 28px) 0}
+  .vm-shade,[dir=rtl] .vm-shade{background:linear-gradient(to bottom,rgba(12,12,13,.9) 0%,rgba(12,12,13,.72) 52%,rgba(12,12,13,.15) 82%,rgba(12,12,13,0) 100%)}
+  .vm-scene-pic img{object-position:62% 70%}
+}
+
+/* Vision & Mission labels: no rule beside them */
+.vm-k::before{content:none}
+
+/* Vision & Mission labels take the Values card title type */
+.vm-k{font-size:clamp(24px,1.9vw,34px);font-weight:600;letter-spacing:-.025em;line-height:1.05;text-transform:none}
+@media (max-width:900px){.vm-k{font-size:20px}}
+html[lang=ar] .vm-k{font-size:clamp(21px,1.7vw,30px);line-height:1.25;letter-spacing:0}
+@media (max-width:900px){html[lang=ar] .vm-k{font-size:18px}}
+
+/* Vision & Mission body text a step larger */
+.vm-v-text,.vm-m-text{font-size:clamp(17px,1.35vw,22px);line-height:1.58}
+@media (max-width:900px){.vm-v-text,.vm-m-text{font-size:16px}}
+html[lang=ar] .vm-v-text,html[lang=ar] .vm-m-text{font-size:clamp(16px,1.22vw,20px);line-height:1.8}
+@media (max-width:900px){html[lang=ar] .vm-v-text,html[lang=ar] .vm-m-text{font-size:14.5px}}
+
+/* Values photos may be wider than the card so the parallax never shows an empty edge */
+.model.is-h .val img{max-width:none}
