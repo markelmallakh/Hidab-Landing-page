@@ -1153,3 +1153,8 @@ html[lang=ar] .vm-v-text,html[lang=ar] .vm-m-text{font-size:clamp(16px,1.22vw,20
 
 /* Values photos may be wider than the card so the parallax never shows an empty edge */
 .model.is-h .val img{max-width:none}
+
+/* FAQ: the sales office line under the contact answer, with directions like the footer link */
+.faq-a .faq-visit{margin-block-start:-12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.faq-dir{color:var(--ink);white-space:nowrap;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-block-end:2px;transition:color .3s var(--ease)}
+.faq-dir:hover{color:var(--copper)}

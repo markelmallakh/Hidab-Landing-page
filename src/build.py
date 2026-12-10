@@ -33,6 +33,22 @@ def forms() -> str:
     return (LOGO / "forms.svg").read_text().replace("<svg ", '<svg aria-hidden="true" focusable="false" ', 1)
 
 
+def add_faq_schema(page: str, lang: str) -> str:
+    """FAQPage JSON-LD for search and answer engines, read from the FAQ rendered on this page."""
+    import html as _html
+    import json as _json
+    items = re.findall(r'id="faq-q\d"[^>]*><span>(.*?)</span>.*?<div class="faq-a"[^>]*><div>(.*?)</div></div>', page, re.S)
+    items = [(q, re.sub(r'<a class="faq-dir".*?</a>', "", ans).replace("</p><p", "</p> <p")) for q, ans in items]
+    if not items:
+        return page
+    clean = lambda s: _html.unescape(re.sub(r"<[^>]+>", "", s)).replace("\u00a0", " ").strip()
+    data = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": lang,
+            "mainEntity": [{"@type": "Question", "name": clean(q),
+                            "acceptedAnswer": {"@type": "Answer", "text": clean(ans)}} for q, ans in items]}
+    tag = '<script type="application/ld+json">' + _json.dumps(data, ensure_ascii=False) + "</script>\n"
+    return page.replace("</head>", tag + "</head>", 1)
+
+
 tpl = (ROOT / "src" / "index.template.html").read_text()
 out = (tpl.replace("{{LETTERS}}", letters())
           .replace("{{LETTERS_FOOT}}", letters())
@@ -43,8 +59,9 @@ out = (tpl.replace("{{LETTERS}}", letters())
 for name in ("styles.css", "main.js"):
     v = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:8]
     out = out.replace(f'"{name}"', f'"{name}?v={v}"')
-(ROOT / "index.html").write_text(out)
-print("index.html written,", len(out), "bytes")
+en = add_faq_schema(out, "en")
+(ROOT / "index.html").write_text(en)
+print("index.html written,", len(en), "bytes")
 
 # Arabic page: the same template with the Arabic copy swapped in, served from /ar/ (paths point one level up)
 import re as _re
@@ -63,5 +80,6 @@ ar = _re.sub(r'((?:src|href)=")(assets/|styles\.css|main\.js)', r'\1../\2', ar)
 ar = ar.replace('<link rel="stylesheet"', '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
                 '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap">\n<link rel="stylesheet"', 1)
 (ROOT / "ar").mkdir(exist_ok=True)
+ar = add_faq_schema(ar, "ar")
 (ROOT / "ar" / "index.html").write_text(ar)
 print("ar/index.html written,", len(ar), "bytes")
