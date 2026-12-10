@@ -26,41 +26,30 @@ AR = [
     ('<a href="#forms"><span class="nav-l">Our </span>Projects</a>', '<a href="#forms">مشروعاتنا</a>'),
     ('<a href="#values"><span class="nav-l">Our </span>Values</a>', '<a href="#values">قيمنا</a>'),
     ('<a href="#faq"><span class="nav-s">FAQs</span></a>', '<a href="#faq">الأسئلة<span class="nav-l"> الشائعة</span></a>'),
-    ('<a href="#partners">Partners</a>', '<a href="#partners">شركاؤنا</a>'),
     ('aria-label="Call our hotline, 17345"', 'aria-label="اتصل بالخط الساخن 17345"'),
-    ('<span class="lbl-lg">Request interest</span><span class="lbl-sm">Request interest</span>', '<span class="lbl-lg">سجل اهتمامك</span><span class="lbl-sm">سجل اهتمامك</span>'),
+    ('<span class="lbl-lg">Register interest</span><span class="lbl-sm">Register interest</span>', '<span class="lbl-lg">سجل اهتمامك</span><span class="lbl-sm">سجل اهتمامك</span>'),
     ('<span>Menu</span>', '<span>القائمة</span>'),
-    ('<a href="#contact">Request interest</a>', '<a href="#contact">سجل اهتمامك</a>'),
+    ('<a href="#contact">Register interest</a>', '<a href="#contact">سجل اهتمامك</a>'),
     ('<a href="tel:17345">Hotline <b>17345</b></a> · info@hidab.com', '<a href="tel:17345">الخط الساخن <b>17345</b></a> · info@hidab.com'),
     ('<a class="lang-sw" href="ar/" lang="ar" hreflang="ar">العربية</a>', '<a class="lang-sw" href="../" lang="en" hreflang="en">English</a>'),
     ('<a class="lang-sw lang-sw-ftr" href="ar/" lang="ar" hreflang="ar">العربية</a>', '<a class="lang-sw lang-sw-ftr" href="../" lang="en" hreflang="en">English</a>'),
 
     # hero
-    ('>Real Estate Developer in New Cairo, Egypt<', '>مطور عقاري في التجمع الخامس، مصر<'),
     ('<span class="sr-only">HIDAB Properties. </span><span class="hero-title-text" aria-hidden="true">Raising Grounds.</span>',
      '<span class="sr-only">هضاب العقارية. </span><span class="hero-title-text" aria-hidden="true">نرتقي بالأرض.</span>'),
     ('>A real estate developer that recognises the potential in a place, and builds it to hold its value over time.<',
      '>مطور عقاري يدرك مقومات المكان ويطوره ليحافظ على قيمته الاستثمارية عبر الزمن.<'),
-    ('<span class="cta-label"><span>Request interest</span></span>', '<span class="cta-label"><span>سجل اهتمامك</span></span>'),
+    ('<span class="cta-label"><span>Register interest</span></span>', '<span class="cta-label"><span>سجل اهتمامك</span></span>'),
     ('aria-label="Scroll to About"', 'aria-label="انتقل إلى من نحن"'),
 
     # statement + insights
     ('>Beyond building properties, HIDAB develops places that bring together expertise, strategic thinking and a clear understanding of how people work, live and invest.<',
      '>تتجاوز هضاب مفهوم تشييد المباني لتطور وجهات تجمع بين الخبرة والتخطيط الاستراتيجي والفهم العميق لأسلوب العمل والحياة والاستثمار.<'),
-    ('<b><span data-count="3">3</span> roles</b><span>Developer, investor and operator, accountable from site selection to everyday running.</span>',
-     '<b><span data-count="3">3</span> أدوار</b><span>نطوّر ونستثمر ونشغّل، ونبقى مسؤولين عن المشروع من اختيار الأرض حتى يومه العادي.</span>'),
-    ('<span>Built-up area at FORMS, across eight completed buildings that can be visited today.</span>',
-     '<span>مساحة مبنية في FORMS، في ثمانية مبانٍ جاهزة يمكنك زيارتها اليوم.</span>'),
-    ('<span>Of the 36,000 m&sup2; FORMS site is kept open around the buildings, for arrival, landscape and parking.</span>',
-     '<span>من أرض FORMS (36,000 م²) تبقى مفتوحة حول المباني، للمداخل والخضرة والانتظار.</span>'),
-    ('<span data-count="51000">51,000</span> m&sup2;</b>', '<span data-count="51000">51,000</span> م²</b>'),
 
     # expanding image
     ('aria-label="A higher view of development"', 'aria-label="نظرة أعلى إلى التطوير"'),
     ('alt="Seen from above, a woman stands on a sunlit concrete terrace as long shadows cross the ground"', 'alt="من الأعلى، امرأة تقف على تراس خرساني مشمس تمتد عليه ظلال طويلة"'),
     ('<span class="media-title">A Higher View<br>of Development.</span>', '<span class="media-title">نظرة أعلى<br>إلى التطوير.</span>'),
-    ('>HIDAB means high ground: seeing a place from a wider perspective, then turning what it could be into lasting value.<',
-     '>هضاب يعني الأرض العالية: نرى المكان من زاوية أوسع، ثم نحوّل ما يمكن أن يكونه إلى قيمة تدوم.<'),
 
     # approach
     ('>Our Approach<', '>منهجية العمل<'),
@@ -90,7 +79,7 @@ AR = [
     ('<dt>Existing buildings</dt>', '<dt>مبانٍ قائمة بالفعل</dt>'),
     ('<dt>Built-up area</dt>', '<dt>المساحة البنائية</dt>'),
     ('<small>m²</small>', '<small>م²</small>'),
-    ('<dt>Targeted handover</dt><dd>H2 2027</dd>', '<dt>موعد التسليم المستهدف</dt><dd>النصف الثاني 2027</dd>'),
+    ('<dt>Targeted handover</dt><dd>2027</dd>', '<dt>موعد التسليم المستهدف</dt><dd>2027</dd>'),
     ('<span class="fm-card-name">The Platform</span><span class="fm-card-meta">Public ground level &middot; Retail, F&amp;B, open access</span>',
      '<span class="fm-card-name">المنصّة</span><span class="fm-card-meta">الدور الأرضي المفتوح &middot; محلات ومطاعم ومدخل للجميع</span>'),
     ('>Retail, F&amp;B and open access.<', '>التجزئة والمطاعم ومساحات الدخول المفتوحة<'),
@@ -132,7 +121,6 @@ AR = [
     ('<h3>Quality of Execution</h3><p>Every development is a tangible asset, built to defined standards and on a schedule agreed up front, so the finished place matches what was promised.</p>',
      '<h3>جودة التنفيذ</h3><p>نبني كل مشروع بمعايير واضحة وجدول زمني متفق عليه من البداية، ليأتي المكان كما وعدنا تمامًا.</p>'),
 
-    # partners
     # FAQ
     ('<a href="#faq">FAQs</a>', '<a href="#faq">الأسئلة الشائعة</a>'),
     ('>FAQs.<', '>الأسئلة الشائعة<'),
@@ -149,12 +137,9 @@ AR = [
     ('>One host runs the whole address to one standard of service, from reception and valet to everyday upkeep, so occupiers can focus on their work.<', '>جهة واحدة تدير المكان كله بمستوى خدمة واحد، من الاستقبال وصفّ السيارات إلى الصيانة اليومية، ليتفرغ الشاغلون لأعمالهم.<'),
     ('>How do I ask about prices and availability?<', '>كيف أستفسر عن الأسعار والمساحات المتاحة؟<'),
     ('>Send a request through the form below or call our hotline, 17345. The right person from our team will reply with current availability and terms.<', '>أرسل طلبك من خلال النموذج بالأسفل أو اتصل بالخط الساخن 17345، وسيتواصل معك الشخص المناسب من فريقنا بالمساحات المتاحة والشروط.<'),
-    ('>Our Partners.<', '>شركاء النجاح<'),
-    ('>The consultants, contractors and operators who build and run HIDAB places with us.<', '>نخبة الاستشاريين والمقاولين والمشغلين الذين يشاركوننا بناء وإدارة مشروعات هضاب.<'),
-    ('aria-label="Partner logos"', 'aria-label="شعارات الشركاء"'),
 
     # form
-    ('>Request Interest.<', '>سجل اهتمامك<'),
+    ('>Register Interest.<', '>سجل اهتمامك<'),
     ('<p>Tell us what you need and the right person will reply.</p>', '<p>شاركنا استفسارك وسيتواصل معك المستشار المختص.</p>'),
     ('<label for="f-name">Full name</label>', '<label for="f-name">الاسم بالكامل</label>'),
     ('<label for="f-phone">Phone</label>', '<label for="f-phone">رقم الهاتف</label>'),
@@ -200,8 +185,10 @@ AR = [
     ('>We only use your details to reply to this enquiry.<', '>نستخدم بياناتك للتواصل والرد على استفسارك فقط.<'),
 
     # footer
-    ('<a class="ftr-tel" href="tel:17345">Hotline <b>17345</b></a>', '<a class="ftr-tel" href="tel:17345">الخط الساخن <b>17345</b></a>'),
-    ('<span>South 90th Street, New Cairo</span>', '<span>شارع التسعين الجنوبي، القاهرة الجديدة</span>'),
+    ('<span class="ftr-k">Email</span>', '<span class="ftr-k">البريد الإلكتروني</span>'),
+    ('<span class="ftr-k">Hotline</span>', '<span class="ftr-k">الخط الساخن</span>'),
+    ('<span class="ftr-k">Sales Office</span>', '<span class="ftr-k">مكتب المبيعات</span>'),
+    ('<span>FORMS, South 90th Street, F8, New Cairo,&nbsp;Egypt</span>', '<span>FORMS، شارع التسعين الجنوبي، F8، القاهرة الجديدة،&nbsp;مصر</span>'),
     ('>Get directions ↗</a>', '>الاتجاهات على الخريطة ↗</a>'),
     ('>Instagram ↗</a>', '>إنستجرام ↖</a>'),
     ('>LinkedIn ↗</a>', '>لينكدإن ↖</a>'),

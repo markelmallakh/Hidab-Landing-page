@@ -513,12 +513,12 @@
     .fromTo('.media-cap', { opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.15 }, 0.85)
     .to({}, { duration: 0.1 }, 1.6);
   const mTitle = $('.media-title'), mNote = $('.media-note-text');
-  if (mTitle && mNote) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+  if (mTitle) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     const t = SplitText.create(mTitle, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
-    const n = SplitText.create(mNote, AR ? { type: 'words', wordsClass: 'tw-c' } : { type: 'words,chars', charsClass: 'tw-c' });
+    const n = mNote && SplitText.create(mNote, AR ? { type: 'words', wordsClass: 'tw-c' } : { type: 'words,chars', charsClass: 'tw-c' });
     gsap.set(t.lines, { yPercent: 115 });   // every line starts below its mask, so none shows before its turn
-    mediaTl.fromTo(t.lines, { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', stagger: 0.08, duration: 0.35, immediateRender: true }, 0.9)
-      .fromTo(AR ? n.words : n.chars, { opacity: 0.12 }, { opacity: 1, ease: 'none', stagger: { amount: 0.5 }, duration: 0.01 }, 1.1);
+    mediaTl.fromTo(t.lines, { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', stagger: 0.08, duration: 0.35, immediateRender: true }, 0.9);
+    if (n) mediaTl.fromTo(AR ? n.words : n.chars, { opacity: 0.12 }, { opacity: 1, ease: 'none', stagger: { amount: 0.5 }, duration: 0.01 }, 1.1);
     ScrollTrigger.refresh();
   });
 

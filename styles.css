@@ -1056,3 +1056,28 @@ html[lang=ar] .fm-intro .lead{font-size:15px;line-height:1.7}
 .hdr::after{background:linear-gradient(to bottom,rgba(250,249,245,.34) 0%,rgba(250,249,245,.18) 52%,rgba(250,249,245,0) 100%)}
 @media (max-width:900px){.hdr::after{background:linear-gradient(to bottom,rgba(250,249,245,.3) 0%,rgba(250,249,245,.16) 75%,rgba(250,249,245,0) 100%)}}
 @media (min-width:901px){.statement .statement-grid{margin-block-start:clamp(32px,7vh,88px)}}
+
+/* Perform and Reform swap grounds: Perform is the FORMS blue, Reform the pale grey */
+.fm-perform{background:#254159;--ink-c:var(--bone);--soft:#cfd6de;--rule:rgba(182,188,197,.3);--dot:var(--mustard)}
+.fm-perform .fm-no{background:var(--mustard);color:#254159}
+.fm-perform .arrow-link{color:var(--bone)}
+.fm-reform{background:#DEDEDE;--ink-c:var(--navy);--soft:rgba(36,65,88,.75);--rule:rgba(36,65,88,.22);--dot:var(--navy)}
+.fm-reform .fm-no{background:none;color:#DEDEDE}
+.fm-reform .arrow-link{color:var(--navy)}
+
+/* About: insights removed, the statement sits in the vertical middle of the section */
+.statement .statement-grid{margin-block:auto}
+@media (min-width:901px){.statement .statement-grid{margin-block:auto}}
+
+/* Reform card: no divider above the enquire button */
+.fm-end{border-block-start:0;padding-block-start:0}
+
+/* footer: Email label reads like the Hotline label */
+.ftr-mail span{color:var(--ink)}
+
+/* footer contact: a small dark title over each piece of info */
+.ftr .ftr-col:first-child{gap:18px}
+.ftr-item{display:grid;gap:4px;justify-items:start}
+.ftr-k{font-size:13px;font-weight:500;letter-spacing:.01em;color:var(--ink)}
+.ftr-tel b{font-size:1.1em}
+.ftr .ftr-col .lang-sw-ftr{margin-block-start:0}
