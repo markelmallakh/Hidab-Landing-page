@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#EAE8DE">
 <link rel="icon" href="assets/logo/emblem.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="assets/img/hero-poster.jpg" fetchpriority="high">
+<script>/* hero option B: set before first paint so the normal hero never flashes */
+if (/[?&]hero=logo\b/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('logo-hero');</script>
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -430,7 +432,7 @@
         <a href="https://www.instagram.com/hidabproperties/">Instagram ↗</a>
         <a href="https://www.linkedin.com/company/hidab-properties/">LinkedIn ↗</a>
         <a href="https://www.facebook.com/hidabproperties/">Facebook ↗</a>
-        <a href="https://www.tiktok.com/@hidabproperties">TikTok ↗</a>
+        <a href="https://www.youtube.com/@HidabProperties">YouTube ↗</a>
       </div>
     </div>
     <div class="ftr-mark" aria-hidden="true">{{LETTERS_FOOT}}</div>

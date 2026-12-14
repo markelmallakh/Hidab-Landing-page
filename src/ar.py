@@ -198,7 +198,7 @@ AR = [
     ('>Instagram ↗</a>', '>إنستجرام ↖</a>'),
     ('>LinkedIn ↗</a>', '>لينكدإن ↖</a>'),
     ('>Facebook ↗</a>', '>فيسبوك ↖</a>'),
-    ('>TikTok ↗</a>', '>تيك توك ↖</a>'),
+    ('>YouTube ↗</a>', '>يوتيوب ↖</a>'),
     ('<span>© 2026 HIDAB Properties. All rights reserved.</span>', '<span>© 2026 هضاب العقارية. جميع الحقوق محفوظة.</span>'),
     ('>Web design &amp; development by MitchDesigns<', '>تصميم وتطوير الموقع: MitchDesigns<'),
 ]

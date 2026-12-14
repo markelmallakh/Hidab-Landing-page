@@ -8,10 +8,12 @@
 <meta name="theme-color" content="#EAE8DE">
 <link rel="icon" href="../assets/logo/emblem.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="../assets/img/hero-poster.jpg" fetchpriority="high">
+<script>/* hero option B: set before first paint so the normal hero never flashes */
+if (/[?&]hero=logo\b/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('logo-hero');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="../styles.css?v=65ec4524">
+<link rel="stylesheet" href="../styles.css?v=096bee11">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ar", "mainEntity": [{"@type": "Question", "name": "ما هو مشروع FORMS من هضاب للتطوير العقاري؟", "acceptedAnswer": {"@type": "Answer", "text": "FORMS هو أول مشروعات هضاب للتطوير العقاري: ثمانية مبانٍ قائمة في شارع التسعين الجنوبي بالقاهرة الجديدة، أُعيد تطويرها لتصبح وجهة أعمال واحدة للمكاتب والعيادات والمحلات والمطاعم، تُدار كلها تحت علامة ضيافة واحدة."}}, {"@type": "Question", "name": "أين يقع مشروع FORMS في القاهرة الجديدة؟", "acceptedAnswer": {"@type": "Answer", "text": "يقع FORMS في شارع التسعين الجنوبي بالقاهرة الجديدة، أمام الجامعة الأمريكية بالقاهرة مباشرة، ويوفّر خدمة صفّ السيارات عند الوصول ومواقف مخصصة داخل المشروع."}}, {"@type": "Question", "name": "ما أنواع الوحدات المتاحة في FORMS؟", "acceptedAnswer": {"@type": "Answer", "text": "يضم FORMS ثلاثة أنواع من المساحات: المنصّة للمحلات والمقاهي والمطاعم في الدور الأرضي، والأداء للمكاتب، والعناية للعيادات الطبية بمسارات خاصة للمرضى."}}, {"@type": "Question", "name": "متى يتم تسليم الوحدات في FORMS؟", "acceptedAnswer": {"@type": "Answer", "text": "نستهدف تسليم الوحدات في FORMS خلال عام 2027، ويشارك فريق المبيعات أحدث المواعيد المؤكدة مع كل استفسار مع تقدّم الأعمال."}}, {"@type": "Question", "name": "ماذا تعني «علامة ضيافة واحدة» في FORMS؟", "acceptedAnswer": {"@type": "Answer", "text": "تتولى علامة ضيافة واحدة إدارة جميع مباني FORMS بمستوى خدمة موحّد، يشمل كل شيء من الاستقبال وصفّ السيارات إلى الصيانة اليومية. ولأن التجربة واحدة في أرجاء المشروع كله، يتفرغ الشاغلون تمامًا لأعمالهم."}}, {"@type": "Question", "name": "كيف أتواصل مع أحد مستشاري المبيعات في هضاب؟", "acceptedAnswer": {"@type": "Answer", "text": "اتصل بالخط الساخن 17345 أو أرسل النموذج بالأسفل، وسيتواصل معك أحد مستشاري المبيعات بالأسعار الحالية والمساحات المتاحة وشروط السداد. ويمكنك أيضًا زيارة مكتب المبيعات في FORMS، F8، شارع التسعين الجنوبي، القاهرة الجديدة، مصر."}}]}</script>
 </head>
@@ -434,7 +436,7 @@
         <a href="https://www.instagram.com/hidabproperties/">إنستجرام ↖</a>
         <a href="https://www.linkedin.com/company/hidab-properties/">لينكدإن ↖</a>
         <a href="https://www.facebook.com/hidabproperties/">فيسبوك ↖</a>
-        <a href="https://www.tiktok.com/@hidabproperties">تيك توك ↖</a>
+        <a href="https://www.youtube.com/@HidabProperties">يوتيوب ↖</a>
       </div>
     </div>
     <div class="ftr-mark" aria-hidden="true"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="448.717 0 1333.153 330.501"><g class="l"><path d="M509.854 140.403H658.846V1.68652H719.987V330.499H658.846V193.837H509.854V330.499H448.717V1.68652H509.854V140.403Z"/></g><g class="l"><path d="M844.827 330.498H783.686V1.68555H844.827V330.498Z"/></g><g class="l"><path d="M1015.55 1.68848C1136.8 1.68848 1199.48 70.0176 1199.48 165.58C1199.48 261.655 1135.77 330.501 1015.55 330.501H907.654V1.68848H1015.55ZM968.792 277.067H1015.55C1092.61 277.067 1137.83 240.076 1137.83 167.122C1137.83 92.1097 1090.55 55.1173 1016.57 55.1172H968.792V277.067Z" fill-rule="evenodd" clip-rule="evenodd"/></g><g class="l"><path d="M1513.79 329.471V330.5H1445.46L1413.61 258.059H1290.81L1259.48 330.5H1190.63V329.471L1346.81 0H1358.63L1513.79 329.471ZM1352.47 99.8164C1338.59 134.241 1321.64 175.342 1306.74 209.25H1397.16C1382.26 174.829 1366.34 134.241 1352.98 99.8164H1352.47Z" fill-rule="evenodd" clip-rule="evenodd"/></g><g class="l"><path d="M1637.5 1.68848C1717.14 1.68852 1762.87 32.514 1762.87 85.9473C1762.86 130.643 1728.44 153.764 1705.83 157.872V158.901C1735.63 162.497 1781.87 184.076 1781.87 238.021C1781.87 300.701 1730.49 330.501 1651.38 330.501H1541.43V1.68848H1637.5ZM1600.51 278.609H1657.54C1693.5 278.609 1721.76 266.793 1721.76 231.855C1721.76 200.001 1694.53 187.672 1657.54 187.672H1600.51V278.609ZM1600.51 139.376H1646.75C1677.58 139.376 1702.75 128.076 1702.75 96.7344C1702.75 62.826 1673.47 53.5762 1644.69 53.5762H1600.51V139.376Z" fill-rule="evenodd" clip-rule="evenodd"/></g></svg>
@@ -448,6 +450,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="../main.js?v=7d4188d4"></script>
+<script src="../main.js?v=343f8769"></script>
 </body>
 </html>

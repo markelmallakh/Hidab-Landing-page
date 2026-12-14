@@ -23,6 +23,9 @@
     if (m && m[2].trim().length < 14) last.nodeValue = m[1] + ' ' + m[2];
   });
 
+  /* hero option B (?hero=logo): opens on the logo, which flies into the header as you scroll, then the headline enters */
+  const LOGO_HERO = motion && new URLSearchParams(location.search).get('hero') === 'logo';
+  if (LOGO_HERO) root.classList.add('logo-hero'); else root.classList.remove('logo-hero');
   let seenIntro = false;
   try { seenIntro = sessionStorage.getItem('hidab-intro') === '1'; } catch (e) {}
   if (!motion) root.classList.add('no-motion', 'no-loader');
@@ -500,10 +503,50 @@
     return sp.lines;
   };
 
+  /* option B: the page opens on the logo. Its icon builds bar by bar, the name follows, then it rises into the
+     header as the dark veil lifts off the footage; the header drops in around it and the headline enters */
+  const logoIntro = () => {
+    const brand = $('.hdr-brand');
+    const fly = document.createElement('div');
+    fly.className = 'logo-fly'; fly.setAttribute('aria-hidden', 'true');
+    fly.innerHTML = brand.innerHTML;
+    document.body.appendChild(fly);
+    const r = brand.getBoundingClientRect();                     // the landing spot: the header logo where it rests
+    Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    const shapes = $$('path', fly);
+    const bx = p => { try { return p.getBBox().x; } catch (err) { return 0; } };
+    const icon = shapes.filter(p => bx(p) < 400).sort((a, b) => bx(a) - bx(b));
+    const word = shapes.filter(p => bx(p) >= 400).sort((a, b) => bx(a) - bx(b));
+    const big = Math.min(innerWidth * (innerWidth < 700 ? 0.74 : 0.42), 640) / r.width;
+    const others = $$('.hdr > *').filter(el => el !== brand);
+    const tone = v => getComputedStyle(root).getPropertyValue(v).trim();
+    fly.style.color = tone('--ink');
+    gsap.set(fly, { x: innerWidth / 2 - (r.left + r.width / 2), y: innerHeight / 2 - (r.top + r.height / 2), scale: big, opacity: 1 });
+    gsap.set(icon, { scaleY: 0, transformOrigin: '50% 100%' });
+    gsap.set(word, { opacity: 0, x: -24 });
+    gsap.set(others, { opacity: 0, y: -28 });
+    tl.to(icon, { scaleY: 1, duration: 1, ease: 'expo.inOut', stagger: { each: 0.018, from: 'start' } }, 0.2)
+      .to(word, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07 }, 0.95)
+      .addLabel('video', '+=0.35')
+      .fromTo(root, { '--veil': 1 }, { '--veil': 0, duration: 0.9, ease: 'power2.inOut' }, 'video')  // the off-white lifts off the footage
+      .fromTo(fly, { color: tone('--ink') }, { color: tone('--bone'), duration: 0.9, ease: 'power2.inOut' }, 'video') // the logo turns white in step with it
+      .addLabel('rise', 'video+=1.7')                                                    // then it rests, white on the footage, before it moves
+      .to(fly, { x: 0, y: 0, scale: 1, duration: 1.2, ease: 'expo.inOut' }, 'rise')
+      .to(others, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06 }, 'rise+=0.75')
+      .add(() => root.classList.add('logo-landed'), 'rise+=1.2')
+      .add(() => lenis && lenis.start(), 'rise+=1.2');
+    return tl.labels.rise + 0.5;                                 // the footage and headline reveal follow from here
+  };
+
   /* intro: built at once, so its first frame matches the CSS start state (no jump on entry) */
   const bars = $$('.loader rect');
   const tl = gsap.timeline({ defaults: { ease: E } });
-  if (!seenIntro) {
+  let logoReveal = null;
+  if (LOGO_HERO) {
+    gsap.set('.loader', { display: 'none' });
+    if (lenis) lenis.stop();
+    logoReveal = logoIntro();
+  } else if (!seenIntro) {
     try { sessionStorage.setItem('hidab-intro', '1'); } catch (e) {}
     if (lenis) lenis.stop();
     gsap.set(bars, { scaleY: 0 });
@@ -515,7 +558,7 @@
   } else {
     gsap.set('.loader', { display: 'none' });
   }
-  const reveal = seenIntro ? 0 : tl.duration() - 0.9;
+  const reveal = logoReveal !== null ? logoReveal : seenIntro ? 0 : tl.duration() - 0.9;
   tl.fromTo('.hero-bg', { scale: 1.1 }, { scale: 1, duration: 2.6 }, reveal)
     .fromTo('.hero [data-fade]', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.12 }, reveal + 0.75);
 

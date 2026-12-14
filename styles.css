@@ -1205,3 +1205,13 @@ html[dir=rtl] .fm-intro>.fm-card-top .fm-card-meta{direction:rtl}
 .hero-shade{background:
   linear-gradient(to bottom,rgba(10,10,11,.42) 0%,rgba(10,10,11,.06) 22%,rgba(10,10,11,.06) 62%,rgba(10,10,11,.45) 100%),
   radial-gradient(ellipse 62% 50% at 50% 52%,rgba(10,10,11,.36),rgba(10,10,11,0) 75%)}
+
+/* hero option B (?hero=logo): the logo builds in black on off-white, turns white as the footage comes in, then rises into the header */
+.logo-fly{position:fixed;z-index:102;color:var(--bone);pointer-events:none;transform-origin:50% 50%;opacity:0}
+.logo-fly svg{display:block;width:100%;height:auto;overflow:visible}
+.logo-fly path{transform-box:fill-box}
+html.logo-hero body::before{content:"";position:fixed;inset:0;z-index:101;background:var(--bone);opacity:var(--veil,1);pointer-events:none}
+html.logo-hero .hdr>*{opacity:0}
+html.logo-hero .hdr .hdr-brand{opacity:1;visibility:hidden}
+html.logo-hero.logo-landed .hdr-brand{visibility:visible}
+html.logo-hero.logo-landed .logo-fly,html.logo-hero.logo-landed body::before{display:none}
