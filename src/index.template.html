@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#EAE8DE">
 <link rel="icon" href="assets/logo/emblem.svg" type="image/svg+xml">
 <link rel="preload" as="image" href="assets/img/hero-poster.jpg" fetchpriority="high">
-<script>/* hero option B: set before first paint so the normal hero never flashes */
-if (/[?&]hero=logo\b/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('logo-hero');</script>
+<script>/* logo hero: set before first paint so the page never flashes before the logo */
+if (!/[?&]hero=classic\b/.test(location.search) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('logo-hero');</script>
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>

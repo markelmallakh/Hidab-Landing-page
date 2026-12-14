@@ -23,8 +23,8 @@
     if (m && m[2].trim().length < 14) last.nodeValue = m[1] + ' ' + m[2];
   });
 
-  /* hero option B (?hero=logo): opens on the logo, which flies into the header as you scroll, then the headline enters */
-  const LOGO_HERO = motion && new URLSearchParams(location.search).get('hero') === 'logo';
+  /* hero: opens on the logo, which flies into the header as you scroll, then the headline enters */
+  const LOGO_HERO = motion && new URLSearchParams(location.search).get('hero') !== 'classic';   // ?hero=classic: the earlier hero
   if (LOGO_HERO) root.classList.add('logo-hero'); else root.classList.remove('logo-hero');
   let seenIntro = false;
   try { seenIntro = sessionStorage.getItem('hidab-intro') === '1'; } catch (e) {}
