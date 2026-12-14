@@ -7,10 +7,11 @@
 <meta name="description" content="هضاب العقارية مطوّر عقاري يرى إمكانات كل مكان، ويبنيه ليحتفظ بقيمته مع الوقت. أول مشروعاتنا FORMS في القاهرة الجديدة.">
 <meta name="theme-color" content="#EAE8DE">
 <link rel="icon" href="../assets/logo/emblem.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="../assets/img/hero-poster.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="../styles.css?v=4057f3b2">
+<link rel="stylesheet" href="../styles.css?v=65ec4524">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ar", "mainEntity": [{"@type": "Question", "name": "ما هو مشروع FORMS من هضاب للتطوير العقاري؟", "acceptedAnswer": {"@type": "Answer", "text": "FORMS هو أول مشروعات هضاب للتطوير العقاري: ثمانية مبانٍ قائمة في شارع التسعين الجنوبي بالقاهرة الجديدة، أُعيد تطويرها لتصبح وجهة أعمال واحدة للمكاتب والعيادات والمحلات والمطاعم، تُدار كلها تحت علامة ضيافة واحدة."}}, {"@type": "Question", "name": "أين يقع مشروع FORMS في القاهرة الجديدة؟", "acceptedAnswer": {"@type": "Answer", "text": "يقع FORMS في شارع التسعين الجنوبي بالقاهرة الجديدة، أمام الجامعة الأمريكية بالقاهرة مباشرة، ويوفّر خدمة صفّ السيارات عند الوصول ومواقف مخصصة داخل المشروع."}}, {"@type": "Question", "name": "ما أنواع الوحدات المتاحة في FORMS؟", "acceptedAnswer": {"@type": "Answer", "text": "يضم FORMS ثلاثة أنواع من المساحات: المنصّة للمحلات والمقاهي والمطاعم في الدور الأرضي، والأداء للمكاتب، والعناية للعيادات الطبية بمسارات خاصة للمرضى."}}, {"@type": "Question", "name": "متى يتم تسليم الوحدات في FORMS؟", "acceptedAnswer": {"@type": "Answer", "text": "نستهدف تسليم الوحدات في FORMS خلال عام 2027، ويشارك فريق المبيعات أحدث المواعيد المؤكدة مع كل استفسار مع تقدّم الأعمال."}}, {"@type": "Question", "name": "ماذا تعني «علامة ضيافة واحدة» في FORMS؟", "acceptedAnswer": {"@type": "Answer", "text": "تتولى علامة ضيافة واحدة إدارة جميع مباني FORMS بمستوى خدمة موحّد، يشمل كل شيء من الاستقبال وصفّ السيارات إلى الصيانة اليومية. ولأن التجربة واحدة في أرجاء المشروع كله، يتفرغ الشاغلون تمامًا لأعمالهم."}}, {"@type": "Question", "name": "كيف أتواصل مع أحد مستشاري المبيعات في هضاب؟", "acceptedAnswer": {"@type": "Answer", "text": "اتصل بالخط الساخن 17345 أو أرسل النموذج بالأسفل، وسيتواصل معك أحد مستشاري المبيعات بالأسعار الحالية والمساحات المتاحة وشروط السداد. ويمكنك أيضًا زيارة مكتب المبيعات في FORMS، F8، شارع التسعين الجنوبي، القاهرة الجديدة، مصر."}}]}</script>
 </head>
@@ -53,16 +54,11 @@
 <main id="main">
 
 <!-- HERO -->
-<!-- Background: set data-src on .hero-video to the footage (assets/video/hero.mp4) and it replaces the still sequence once it plays. -->
+<!-- Background: the footage (data-src, loaded by main.js). Its poster is the video's own first frame, so nothing else shows before it plays. -->
 <div class="hero-stack">
 <section class="hero" id="top">
   <div class="hero-bg" aria-hidden="true">
-    <div class="hero-slides">
-      <img src="../assets/img/lounge-leather.jpg" alt="" width="1122" height="1402" fetchpriority="high">
-      <img src="../assets/img/terrace-reading.jpg" alt="" width="1024" height="1536" loading="lazy">
-      <img src="../assets/img/shadow-wall.jpg" alt="" width="1284" height="1920" loading="lazy">
-    </div>
-    <video class="hero-video" muted loop playsinline preload="none" data-src="../assets/video/hero.mp4"></video>
+    <video class="hero-video" muted loop playsinline preload="none" poster="../assets/img/hero-poster.jpg" data-src="../assets/video/hero.mp4"></video>
     <div class="hero-shade"></div>
   </div>
 
@@ -452,6 +448,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="../main.js?v=d49df781"></script>
+<script src="../main.js?v=7d4188d4"></script>
 </body>
 </html>

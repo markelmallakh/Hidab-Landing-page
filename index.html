@@ -7,7 +7,8 @@
 <meta name="description" content="HIDAB Properties is a leading real estate developer shaping high-value destinations in Egypt. Explore FORMS in New Cairo: premium offices, clinics, and retail.">
 <meta name="theme-color" content="#EAE8DE">
 <link rel="icon" href="assets/logo/emblem.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=4057f3b2">
+<link rel="preload" as="image" href="assets/img/hero-poster.jpg" fetchpriority="high">
+<link rel="stylesheet" href="styles.css?v=65ec4524">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "What is FORMS by HIDAB Properties?", "acceptedAnswer": {"@type": "Answer", "text": "FORMS is the first development by HIDAB Properties: eight existing buildings on South 90th Street in New Cairo, redeveloped into one business destination for offices, clinics, retail and dining, all run by one hospitality brand."}}, {"@type": "Question", "name": "Where is FORMS located in New Cairo?", "acceptedAnswer": {"@type": "Answer", "text": "Located on South 90th Street in New Cairo, directly across from the American University in Cairo (AUC), FORMS offers both valet arrival and assigned on-site parking."}}, {"@type": "Question", "name": "What types of products are available at FORMS?", "acceptedAnswer": {"@type": "Answer", "text": "FORMS offers three types of space: The Platform for retail, cafés and restaurants at ground level, The Perform for branded offices, and The Reform for medical clinics with their own patient routes."}}, {"@type": "Question", "name": "When will FORMS be ready for handover?", "acceptedAnswer": {"@type": "Answer", "text": "Handover at FORMS is planned for 2027. Our sales team shares the latest confirmed dates with every enquiry as the works progress."}}, {"@type": "Question", "name": "What does “one hospitality brand” mean at FORMS?", "acceptedAnswer": {"@type": "Answer", "text": "A single hospitality brand manages every building at FORMS to one unified standard—covering everything from reception and valet to daily upkeep. Because the experience is consistent across the entire campus, occupiers are free to focus entirely on their work."}}, {"@type": "Question", "name": "How can I speak to a HIDAB sales agent?", "acceptedAnswer": {"@type": "Answer", "text": "Call our hotline at 17345 or submit the form below, and a sales agent will reach out with current pricing, availability, and payment terms. You can also visit our sales office at FORMS, F8, South 90th Street, New Cairo, Egypt."}}]}</script>
 </head>
@@ -50,16 +51,11 @@
 <main id="main">
 
 <!-- HERO -->
-<!-- Background: set data-src on .hero-video to the footage (assets/video/hero.mp4) and it replaces the still sequence once it plays. -->
+<!-- Background: the footage (data-src, loaded by main.js). Its poster is the video's own first frame, so nothing else shows before it plays. -->
 <div class="hero-stack">
 <section class="hero" id="top">
   <div class="hero-bg" aria-hidden="true">
-    <div class="hero-slides">
-      <img src="assets/img/lounge-leather.jpg" alt="" width="1122" height="1402" fetchpriority="high">
-      <img src="assets/img/terrace-reading.jpg" alt="" width="1024" height="1536" loading="lazy">
-      <img src="assets/img/shadow-wall.jpg" alt="" width="1284" height="1920" loading="lazy">
-    </div>
-    <video class="hero-video" muted loop playsinline preload="none" data-src="assets/video/hero.mp4"></video>
+    <video class="hero-video" muted loop playsinline preload="none" poster="assets/img/hero-poster.jpg" data-src="assets/video/hero.mp4"></video>
     <div class="hero-shade"></div>
   </div>
 
@@ -449,6 +445,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="main.js?v=d49df781"></script>
+<script src="main.js?v=7d4188d4"></script>
 </body>
 </html>

@@ -77,6 +77,42 @@
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { activeIdx = -2; onScroll(); });
   onScroll();
 
+  /* phones: the tabs and the language switch share one row. Space them from their real text widths so every gap is
+     the same, and the row keeps the same margin at both ends (the language switch sits outside the nav, so CSS alone can't) */
+  const langSw = $('.hdr .lang-sw'), tabNav = $('.hdr-nav'), phoneMQ = matchMedia('(max-width: 900px)');
+  const evenTabs = () => {
+    if (!langSw || !tabNav) return;
+    const links = $$('a', tabNav);
+    tabNav.style.justifyContent = tabNav.style.gap = tabNav.style.paddingInlineStart = tabNav.style.paddingInlineEnd = '';
+    links.forEach(a => { a.style.paddingInline = ''; });
+    if (!phoneMQ.matches) return;
+    /* layout sizes only (offsetWidth/offsetLeft ignore transforms, so the header's intro animation can't skew them) */
+    const pad = el => { const cs = getComputedStyle(el); return parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); };
+    const rowW = hdr.clientWidth;
+    const m = RTL ? langSw.offsetLeft : rowW - (langSw.offsetLeft + langSw.offsetWidth);   // the switch's distance from the edge = the row's margin
+    const langW = langSw.offsetWidth - pad(langSw);
+    const widths = links.map(a => a.offsetWidth - pad(a));
+    const G = Math.max(14, (rowW - 2 * m - langW - widths.reduce((a, b) => a + b, 0)) / links.length);
+    const p = Math.min(G / 2, m);                                            // each tab keeps a tap area of p on both sides
+    tabNav.style.justifyContent = 'flex-start';
+    tabNav.style.gap = Math.max(0, G - 2 * p) + 'px';
+    links.forEach(a => { a.style.paddingInline = p + 'px'; });
+    tabNav.style.paddingInlineStart = (m - p) + 'px';
+    tabNav.style.paddingInlineEnd = (m + langW + G - p) + 'px';
+  };
+  const relayTabs = () => { evenTabs(); activeIdx = -2; onScroll(); };
+  relayTabs();
+  addEventListener('resize', relayTabs);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(relayTabs);
+  addEventListener('load', relayTabs);
+  /* the labels settle after load (intro styles, fonts): re-space whenever their text size changes. This watches the
+     content box, so the padding set above never re-triggers it */
+  if (langSw && tabNav && 'ResizeObserver' in window) {
+    let tabRaf = 0;
+    const ro = new ResizeObserver(() => { if (!tabRaf) tabRaf = requestAnimationFrame(() => { tabRaf = 0; relayTabs(); }); });
+    [...$$('a', tabNav), langSw, hdr].forEach(el => ro.observe(el));           // the header too: its width changes when a scrollbar comes or goes
+  }
+
   /* auto contrast: read what sits behind the header (photo or solid ground) and pick the text colour
      with the higher contrast ratio, bone or ink. Photos keep the light header on its dark tint. */
   const lum = (r, g, b) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })

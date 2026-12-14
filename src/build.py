@@ -76,7 +76,7 @@ for en, tr in AR:
     ar = ar.replace(en, tr)
 for en, tr in COUNTRIES.items():
     ar = _re.sub(r'(<option value="[A-Z]{2}" data-dial="[^"]+"(?: selected)?>)' + _re.escape(en) + r' \(', lambda m: m.group(1) + tr + ' (', ar)
-ar = _re.sub(r'((?:src|href)=")(assets/|styles\.css|main\.js)', r'\1../\2', ar)
+ar = _re.sub(r'((?:src|href|poster)=")(assets/|styles\.css|main\.js)', r'\1../\2', ar)
 ar = ar.replace('<link rel="stylesheet"', '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
                 '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap">\n<link rel="stylesheet"', 1)
 (ROOT / "ar").mkdir(exist_ok=True)
