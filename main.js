@@ -30,6 +30,8 @@
   if (motion && 'scrollRestoration' in history && !location.hash) { history.scrollRestoration = 'manual'; scrollTo(0, 0); }
 
   /* ---------- smooth scroll ---------- */
+  /* phones: the address bar showing and hiding resizes the screen mid-scroll; don't re-measure every scene for it */
+  ScrollTrigger.config({ ignoreMobileResize: true });
   let lenis = null;
   if (motion && window.Lenis) {
     lenis = new window.Lenis({ lerp: 0.09, wheelMultiplier: 1 });
@@ -84,6 +86,11 @@
     for (const el of document.elementsFromPoint(x, y)) {
       if (hdr.contains(el) || el.closest('.tel-fab, .sheet-scrim, .loader, .skip')) continue;
       const cs = getComputedStyle(el);
+      /* FORMS dot screen: once its holes have opened past the grid the photo shows through, so read what is behind it */
+      if (el.classList.contains('fm-dots')) {
+        const p = Math.min(84, Math.max(44, innerWidth * 0.052)), r = parseFloat(el.style.getPropertyValue('--r')) || 0;   // same pitch as the CSS clamp
+        if (r >= p * 0.6) continue;
+      }
       if (cs.visibility === 'hidden' || +cs.opacity < 0.3) continue;
       if (/^(IMG|VIDEO|CANVAS|PICTURE)$/.test(el.tagName) || /url\(/.test(cs.backgroundImage)) return 'dark';
       const m = cs.backgroundColor.match(/[\d.]+/g);
@@ -597,38 +604,39 @@
      then its bars widen until they close into the full picture. It replays on every entry, up or down. */
   const H_X = [0, 25.152, 50.309, 75.465, 100.621, 125.773, 150.926, 176.086, 201.238, 226.395, 251.551, 276.707, 301.859, 327.016];
   const H_W = 336.99, H_H = 328.82, H_Y0 = 1.686, H_BW = 9.97;
-  const NS = 'http://www.w3.org/2000/svg';
   const hTls = [];
   $$('[data-hmask]').forEach((fig, fi) => {
     const img = fig.querySelector('img');
-    const id = 'hmask-' + fi;
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
-    svg.style.position = 'absolute';
-    const cp = document.createElementNS(NS, 'clipPath');
-    cp.id = id; cp.setAttribute('clipPathUnits', 'objectBoundingBox');
+    /* the H is drawn as one CSS clip path (a rectangle per bar) rebuilt from the bars' current boxes. CSS paths repaint
+       far more cleanly than an SVG <clipPath> reference, which some browsers redraw a tile at a time (a corner lagging or flashing).
+       Once the bars have closed the clip is removed altogether, so the open picture is never clipped. */
     const rects = [];
     H_X.forEach((x, i) => {
       const inner = i >= 5 && i <= 8;                // the four middle columns are shorter: the H's open centre
-      [[0, inner], [1, inner]].forEach(([half]) => {
-        const r = document.createElementNS(NS, 'rect');
+      [0, 1].forEach(half => {
         const y = half ? (179.077 - H_Y0) : (inner ? 61.373 - H_Y0 : 0);
         const h = half ? (inner ? 91.734 : 151.421) : (inner ? 91.733 : 151.42);
         const start = { x: x / H_W, y: y / H_H, width: H_BW / H_W, height: h / H_H };
         const end = { x: i / 14 - 0.001, y: half ? 0.5 - 0.001 : 0, width: 1 / 14 + 0.002, height: 0.5 + 0.002 };
-        Object.entries(start).forEach(([k, v]) => r.setAttribute(k, v));
-        cp.append(r); rects.push({ r, start, end });
+        rects.push({ box: { ...start }, start, end });
       });
     });
-    svg.append(cp); fig.append(svg);   // a clipPath takes shapes only, so the scale sits on the clipPath itself
-    img.style.clipPath = img.style.webkitClipPath = 'url(#' + id + ')';
+    const st = { s: 1 };
+    const setClip = v => { img.style.clipPath = v; img.style.webkitClipPath = v; };
+    const paint = () => {
+      const W = img.offsetWidth, Hh = img.offsetHeight, s = st.s, o = 0.5 - s / 2;
+      if (!W || !Hh) return;
+      const f = n => Math.round(n * 100) / 100;
+      setClip('path("' + rects.map(({ box: b }) => {
+        const X = (o + s * b.x) * W, Y = (o + s * b.y) * Hh, w = s * b.width * W, h = s * b.height * Hh;
+        return 'M' + f(X) + ' ' + f(Y) + 'h' + f(w) + 'v' + f(h) + 'h' + f(-w) + 'Z';
+      }).join('') + '")');
+    };
 
     /* the first picture gets the full entrance (the H appears small, grows to the frame, then opens);
        the ones after it start from the frame-sized H and open quickly, so the column reads as one rhythm */
     const lead = fi === 0;
-    const st = { s: 1 };
-    const paint = () => cp.setAttribute('transform', 'translate(' + (0.5 - st.s / 2) + ' ' + (0.5 - st.s / 2) + ') scale(' + st.s + ')');
-    const tl = gsap.timeline({ paused: true });
+    const tl = gsap.timeline({ paused: true, onUpdate: paint, onComplete: () => setClip('none') });
     let open;
     if (lead) {
       /* no growing: the picture shows through the frame-sized H, holds a beat, then the bars open to the full image */
@@ -640,10 +648,11 @@
         .fromTo(img, { scale: 1.12 }, { scale: 1, duration: 1.3, ease: 'expo.out' }, 0);
       open = { at: 0.12, dur: 0.6, spread: 0.1 };
     }
-    rects.forEach(({ r, start, end }, k) => {
+    rects.forEach(({ box, start, end }, k) => {
       const col = Math.floor(k / 2), dist = Math.abs(col - 6.5) / 6.5;   // the bars close from the middle outward
-      tl.fromTo(r, { attr: start }, { attr: end, duration: open.dur, ease: 'expo.inOut' }, open.at + dist * open.spread);
+      tl.fromTo(box, { ...start }, { ...end, duration: open.dur, ease: 'expo.inOut' }, open.at + dist * open.spread);
     });
+    addEventListener('resize', () => { if (tl.progress() < 1) paint(); });
     const reset = () => { tl.timeScale(1).pause(0); paint(); };
     reset();
     hTls.push({ fig, tl, reset, lead });

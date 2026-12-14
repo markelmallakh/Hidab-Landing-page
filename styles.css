@@ -1180,3 +1180,20 @@ html[lang=ar] .fm-intro .fm-stats .fm-n{font-size:12.5px;line-height:1.6}
 /* FORMS intro: the card's cut-out and dots don't mirror, so the logo header stays top-left in Arabic too */
 html[dir=rtl] .fm-intro>.fm-card-top{direction:ltr}
 html[dir=rtl] .fm-intro>.fm-card-top .fm-card-meta{direction:rtl}
+
+/* FORMS cards: wider headlines, the copy column takes half the card */
+@media (min-width:901px){
+  .fm-world-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fm-world h3{max-width:none;text-wrap:pretty}
+}
+
+/* hero: the stills stay under the footage until it has fully faded in, so the swap never shows the dark ground */
+.hero.has-video .hero-slides{display:block;visibility:hidden;transition:visibility 0s linear 1.4s}
+
+/* header glass: only the visible tone layer keeps its backdrop blur. The hidden one drops it once its fade has finished,
+   so the page never scrolls under two full-width live blurs (the main cost behind choppy scrolling, worst in Safari) */
+.hdr::before,.hdr::after{transition:opacity .4s var(--ease),-webkit-backdrop-filter 0s linear 0s,backdrop-filter 0s linear 0s}
+.hdr::after{-webkit-backdrop-filter:none;backdrop-filter:none;transition:opacity .4s var(--ease),-webkit-backdrop-filter 0s linear .4s,backdrop-filter 0s linear .4s}
+.hdr.is-light::after{-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);transition:opacity .4s var(--ease),-webkit-backdrop-filter 0s linear 0s,backdrop-filter 0s linear 0s}
+.hdr.is-light::before,.hdr.menu-open::before{-webkit-backdrop-filter:none;backdrop-filter:none;transition:opacity .4s var(--ease),-webkit-backdrop-filter 0s linear .4s,backdrop-filter 0s linear .4s}
+.hdr.menu-open::after{-webkit-backdrop-filter:none;backdrop-filter:none}
