@@ -417,12 +417,40 @@
     }, 2800);
   });
 
-  /* hero footage: only loads when a source is set, and replaces the stills once it is actually playing */
+  /* hero footage: WebM (VP9) where the browser plays it, the MP4 otherwise; loads once motion is allowed */
   const vid = $('.hero-video');
   if (vid && vid.dataset.src && motion) {
     vid.addEventListener('playing', () => hero.classList.add('has-video'), { once: true });
-    vid.src = vid.dataset.src;
-    vid.play().catch(() => {});
+    const webm = vid.dataset.webm && vid.canPlayType('video/webm; codecs="vp9"') === 'probably';
+    vid.src = webm ? vid.dataset.webm : vid.dataset.src;
+    if (LOGO_HERO) { vid.preload = 'auto'; vid.load(); }        // logo hero: buffer now, play from the first frame when the off-white lifts
+    else vid.play().catch(() => {});
+  }
+
+  /* hero sound: off by default. The soundtrack is its own small file, fetched only when someone turns it on; it follows
+     the video's clock (loops, stalls, the intro's restart) and fades out as the next section covers the hero */
+  const snd = $('.hero-sound');
+  if (snd && vid && vid.dataset.src && motion) {
+    snd.hidden = false;
+    let audio = null, on = false, level = 1;
+    const sync = () => { if (audio && Math.abs(audio.currentTime - vid.currentTime) > 0.15) audio.currentTime = vid.currentTime; };
+    const run = () => {
+      if (!audio) return;
+      const live = on && !vid.paused && level > 0.02;
+      audio.volume = Math.max(0, Math.min(1, level));
+      if (live) { sync(); if (audio.paused) audio.play().catch(() => {}); }
+      else if (!audio.paused) audio.pause();
+    };
+    snd.addEventListener('click', () => {
+      on = !on;
+      snd.setAttribute('aria-pressed', String(on));
+      if (on && !audio) { audio = new Audio(snd.dataset.src); audio.preload = 'auto'; }
+      run();
+    });
+    ['play', 'playing', 'pause', 'waiting', 'seeked'].forEach(ev => vid.addEventListener(ev, run));
+    vid.addEventListener('timeupdate', () => { if (on) sync(); });
+    ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top',
+      onUpdate: st => { level = 1 - Math.min(1, st.progress / 0.85); run(); } });
   }
 
   /* ---------- approach: light the decision whose picture is passing ---------- */
@@ -528,6 +556,7 @@
     tl.to(icon, { scaleY: 1, duration: 1, ease: 'expo.inOut', stagger: { each: 0.018, from: 'start' } }, 0.2)
       .to(word, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07 }, 0.95)
       .addLabel('video', '+=0.35')
+      .add(() => { if (vid && vid.src) { vid.currentTime = 0; vid.play().catch(() => {}); } }, 'video')  // the footage starts at its first scene
       .fromTo(root, { '--veil': 1 }, { '--veil': 0, duration: 0.9, ease: 'power2.inOut' }, 'video')  // the off-white lifts off the footage
       .fromTo(fly, { color: tone('--ink') }, { color: tone('--bone'), duration: 0.9, ease: 'power2.inOut' }, 'video') // the logo turns white in step with it
       .addLabel('rise', 'video+=1.7')                                                    // then it rests, white on the footage, before it moves

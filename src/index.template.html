@@ -56,7 +56,7 @@ if (!/[?&]hero=classic\b/.test(location.search) && !matchMedia('(prefers-reduced
 <div class="hero-stack">
 <section class="hero" id="top">
   <div class="hero-bg" aria-hidden="true">
-    <video class="hero-video" muted loop playsinline preload="none" poster="assets/img/hero-poster.jpg" data-src="assets/video/hero.mp4"></video>
+    <video class="hero-video" muted loop playsinline preload="none" poster="assets/img/hero-poster.jpg" data-webm="assets/video/hero.webm" data-src="assets/video/hero.mp4"></video>
     <div class="hero-shade"></div>
   </div>
 
@@ -69,6 +69,9 @@ if (!/[?&]hero=classic\b/.test(location.search) && !matchMedia('(prefers-reduced
 
   <div class="hero-foot wrap" data-fade>
     <a class="hero-scroll" href="#about" aria-label="Scroll to About"><i aria-hidden="true"></i></a>
+    <button class="hero-sound" type="button" aria-pressed="false" aria-label="Sound" data-src="assets/audio/hero.m4a" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none"/><g class="snd-on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.4 7.4 0 0 1 0 10.4"/></g><g class="snd-off"><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></g></svg>
+    </button>
   </div>
 </section>
 
